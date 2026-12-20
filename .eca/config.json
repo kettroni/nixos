@@ -1,0 +1,37 @@
+{
+  "mcpServers": {
+    "nixos": {
+      "command": "nix",
+      "args": [
+        "run",
+        "--no-update-lock-file",
+        "--no-write-lock-file",
+        "path:/home/kettroni/nixos#nixos-config-mcp",
+        "--",
+        "--root",
+        "/home/kettroni/nixos",
+        "--host",
+        "laptop",
+        "serve"
+      ]
+    }
+  },
+  "toolCall": {
+    "approval": {
+      "ask": {
+        "nixos__config_edit": {},
+        "nixos__config_create": {},
+        "nixos__config_update": {},
+        "nixos__config_validate": {},
+        "nixos__config_switch": {}
+      },
+      "allow": {
+        "nixos__config_list": {},
+        "nixos__config_read": {},
+        "nixos__config_search": {},
+        "nixos__config_diff": {},
+        "nixos__job_status": {}
+      }
+    }
+  }
+}

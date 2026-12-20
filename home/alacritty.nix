@@ -45,7 +45,7 @@
     bash = {
       enable = true;
       shellAliases = {
-        sw = "sudo nixos-rebuild switch --flake /home/kettroni/nixos#laptop";
+        sw = "nixos-config-mcp --root /home/kettroni/nixos --host laptop switch";
         eh = "sudo vim /home/kettroni/nixos/home";
         eq = "sudo vim /home/kettroni/nixos/home/qtile/config.py";
         en = "sudo vim /home/kettroni/nixos/hosts/laptop/configuration.nix";

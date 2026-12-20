@@ -16,7 +16,7 @@
     xserver = {
       enable = true;
       windowManager = {
-        backend = "wayland";
+        # Qtile supplies both X11 and Wayland sessions.
         qtile = {
           enable = true;
         };

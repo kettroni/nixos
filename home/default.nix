@@ -31,6 +31,7 @@ in {
     packages = with pkgs; [
       chromium
       feh
+      (pkgs.callPackage ../tools/nixos-mcp { })
     ];
   };
 

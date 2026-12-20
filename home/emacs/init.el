@@ -543,10 +543,26 @@ down `shell-command' because there may too many files to source."
 
 ;; eca
 (use-package eca
+  :commands eca-toggle
+  :custom
+  (eca-chat-window-side nil)
   :bind
-  ("C-å" . eca)
+  ("C-å" . eca-toggle)
   (:map eca-chat-mode-map
-   ("C-å" . eca-chat-toggle-window)))
+   ("C-å" . eca-toggle))
+  :config
+  (defun eca-toggle ()
+    "Switch to ECA chat in-place, or return to the previous buffer."
+    (interactive)
+    (if (derived-mode-p 'eca-chat-mode)
+        (previous-buffer)
+      (let* ((session (eca-session))
+             (buffer (and session
+                          (eq (eca--session-status session) 'started)
+                          (eca-chat--get-last-buffer session))))
+        (if (buffer-live-p buffer)
+            (switch-to-buffer buffer)
+          (call-interactively #'eca))))))
 
 ;; kmonad
 (use-package kbd-mode

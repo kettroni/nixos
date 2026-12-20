@@ -31,27 +31,42 @@
     };
   };
 
-  outputs = { self, nixpkgs, kmonad, ... }@inputs: {
-    nixosConfigurations = {
+  outputs = { self, nixpkgs, kmonad, ... }@inputs:
+    let
+      system = "x86_64-linux";
+      pkgs = import nixpkgs { inherit system; };
+      nixosConfigMcp = pkgs.callPackage ./tools/nixos-mcp { };
+    in {
+      nixosConfigurations = {
 
-      laptop = nixpkgs.lib.nixosSystem {
-        specialArgs = { inherit inputs; };
-        modules = [
-          ./hosts/laptop/configuration.nix
-          inputs.home-manager.nixosModules.default
-          kmonad.nixosModules.default
-        ];
+        laptop = nixpkgs.lib.nixosSystem {
+          specialArgs = { inherit inputs; };
+          modules = [
+            ./hosts/laptop/configuration.nix
+            inputs.home-manager.nixosModules.default
+            kmonad.nixosModules.default
+          ];
+        };
+
+        desktop = nixpkgs.lib.nixosSystem {
+          specialArgs = { inherit inputs; };
+          modules = [
+            ./hosts/desktop/configuration.nix
+            inputs.home-manager.nixosModules.default
+            kmonad.nixosModules.default
+          ];
+        };
+
       };
 
-      desktop = nixpkgs.lib.nixosSystem {
-        specialArgs = { inherit inputs; };
-        modules = [
-          ./hosts/desktop/configuration.nix
-          inputs.home-manager.nixosModules.default
-          kmonad.nixosModules.default
-        ];
+      packages.${system}.nixos-config-mcp = nixosConfigMcp;
+
+      apps.${system}.nixos-config-mcp = {
+        type = "app";
+        program = "${nixosConfigMcp}/bin/nixos-config-mcp";
+        meta.description = nixosConfigMcp.meta.description;
       };
 
+      checks.${system}.nixos-config-mcp = nixosConfigMcp;
     };
-  };
 }
