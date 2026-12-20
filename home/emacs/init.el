@@ -468,6 +468,20 @@ down `shell-command' because there may too many files to source."
         ("M-o" . cider-switch-clj)))
 
 ;; common lisp
+
+
+(defun sly-start-and-compile-load ()
+  (interactive)
+  (sly)
+  (sleep-for 3)
+  (delete-window)
+  (sly-compile-and-load-file))
+
+;; (defun asdf-load-system-from-region (start end)
+;;   (interactive "r")
+;;   (let ((region-text (buffer-substring start end)))
+;;     (sly-eval (asdf:load-system region-text))))
+
 (use-package sly
   :init
   (setq sly-default-lisp 'sbcl
@@ -479,7 +493,9 @@ down `shell-command' because there may too many files to source."
         ("M-o" . sly-mrepl)
         ("M-r" . sly-eval-last-expression)
         ("M-K" . sly-documentation)
-        ("M-C-K" . sly-documentation-lookup)))
+        ("M-C-K" . sly-documentation-lookup)
+        ("M-l" . asdf-load-ns)
+        ("M-å" . sly-start-and-compile-load)))
 
 (with-eval-after-load 'sly-mrepl
   (define-key sly-mrepl-mode-map (kbd "M-o") 'meow-last-buffer)
