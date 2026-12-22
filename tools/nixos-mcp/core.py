@@ -21,6 +21,7 @@ MAX_STATUS_BYTES = 16000
 MAX_READ_TEXT = 64 * 1024
 STORE_RE = re.compile(r"/nix/store/[0123456789abcdfghijklmnpqrsvwxyz]{32}-nixos-system-[^/]+\Z")
 INPUT_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*\Z")
+HOST_RE = re.compile(r"[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?\Z", re.ASCII)
 
 
 class ControllerError(RuntimeError):
@@ -30,8 +31,8 @@ class ControllerError(RuntimeError):
 class Controller:
     def __init__(self, root, host, helper=None, runner=None):
         self.root = Path(root).resolve(strict=True)
-        if host not in ("laptop", "desktop"):
-            raise ControllerError("host must be laptop or desktop")
+        if not isinstance(host, str) or not HOST_RE.fullmatch(host):
+            raise ControllerError("host must match [a-z](?:[a-z0-9-]{0,61}[a-z0-9])?")
         if not (self.root / ".git").exists() or not (self.root / "flake.nix").is_file() or not (self.root / "flake.lock").is_file():
             raise ControllerError("root must be a Git worktree top-level containing flake.nix and flake.lock")
         proc = subprocess.run(
@@ -205,7 +206,8 @@ class Controller:
     @staticmethod
     def _mutable(rel):
         name = rel.as_posix()
-        return name in ("flake.nix", "flake.lock") or name.startswith("home/") or name.startswith("hosts/")
+        return (name in ("flake.nix", "flake.lock") or
+                name.startswith(("home/", "hosts/", "modules/", "installer/")))
 
     def _invalidate(self):
         self.receipts.clear()

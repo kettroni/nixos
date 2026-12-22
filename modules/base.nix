@@ -82,7 +82,7 @@
   home-manager = {
     extraSpecialArgs = { inherit inputs; };
     users = {
-      "kettroni" = import ../../home/default.nix;
+      "kettroni" = import ../home/default.nix;
     };
   };
 }

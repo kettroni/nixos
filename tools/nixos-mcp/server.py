@@ -86,7 +86,7 @@ def wait_job(controller, job_id):
 def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", required=True)
-    parser.add_argument("--host", required=True, choices=("laptop", "desktop"))
+    parser.add_argument("--host", required=True, help="named flake host (e.g. personal-laptop)")
     parser.add_argument("command", nargs="?", choices=("serve", "switch"), default="serve")
     args = parser.parse_args(argv)
     try:

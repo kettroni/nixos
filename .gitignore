@@ -1,1 +1,9 @@
 *~
+
+# Nix build output symlinks at the repository root.
+/result
+/result-*
+
+# Python bytecode caches.
+__pycache__/
+*.py[cod]

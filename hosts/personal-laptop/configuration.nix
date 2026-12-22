@@ -1,11 +1,10 @@
 { lib, pkgs, inputs, ... }:
 
 {
-  imports =
-    [
-      ../common
-      ../laptop/hardware-configuration.nix # TODO change when using other device
-    ];
+  imports = [
+    ../../modules/base.nix
+    ./hardware-configuration.nix
+  ];
 
   console.useXkbConfig = true;
 
@@ -15,11 +14,8 @@
 
     xserver = {
       enable = true;
-      windowManager = {
-        # Qtile supplies both X11 and Wayland sessions.
-        qtile = {
-          enable = true;
-        };
+      windowManager.qtile = {
+        enable = true;
       };
     };
 

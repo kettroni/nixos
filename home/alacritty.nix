@@ -46,9 +46,9 @@
       enable = true;
       shellAliases = {
         sw = "nixos-config-mcp --root /home/kettroni/nixos --host laptop switch";
-        eh = "sudo vim /home/kettroni/nixos/home";
-        eq = "sudo vim /home/kettroni/nixos/home/qtile/config.py";
-        en = "sudo vim /home/kettroni/nixos/hosts/laptop/configuration.nix";
+        eh = "vim /home/kettroni/nixos/home";
+        eq = "vim /home/kettroni/nixos/home/qtile/config.py";
+        en = "vim /home/kettroni/nixos/hosts/laptop/configuration.nix";
       };
     };
 

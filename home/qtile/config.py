@@ -50,7 +50,7 @@ keys = [
     # Programs
     EzKey("M-r", lazy.spawncmd(), desc="Spawn a command using a prompt widget"),
     EzKey("M-u", lazy.spawn("emacs")),
-    EzKey("M-s", lazy.spawn("alacritty -e sudo nixos-rebuild switch --flake /home/kettroni/nixos#default", shell=True)),
+    EzKey("M-s", lazy.spawn("alacritty -e nixos-config-mcp --root /home/kettroni/nixos --host laptop switch"), desc="Validate and switch laptop configuration"),
     EzKey("M-i", lazy.spawn("chromium"), desc="Open chromium"),
 
     # Audio

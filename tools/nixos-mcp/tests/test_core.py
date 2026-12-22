@@ -61,8 +61,13 @@ class RepositoryTests(RepoFixture):
     def test_root_host_paths_and_ignored(self):
         with self.assertRaises(core.ControllerError):
             core.Controller(self.root / "hosts", "laptop", runner=self.runner)
-        with self.assertRaises(core.ControllerError):
-            core.Controller(self.root, "server", runner=self.runner)
+        for host in ("server", "personal-laptop", "personal-desktop", "work-laptop", "acme-laptop"):
+            with self.subTest(host=host):
+                controller = core.Controller(self.root, host, runner=self.runner)
+                controller.close()
+        for host in ("x;id", "../laptop", "Uppercase", "bad-", "", "a" * 64, None, 123):
+            with self.subTest(host=host), self.assertRaises(core.ControllerError):
+                core.Controller(self.root, host, runner=self.runner)
         for path in ("../x", "/etc/passwd", "hosts//laptop.nix", "./hosts/laptop.nix", ".git/config"):
             with self.subTest(path=path), self.assertRaises(core.ControllerError):
                 self.c.config_read(path)
@@ -111,9 +116,14 @@ class RepositoryTests(RepoFixture):
         self.assertEqual((self.root / "hosts/new.nix").read_text(), "x")
         with self.assertRaises(core.ControllerError):
             self.c.config_create("hosts/new.nix", "y")
-        for path in ("tools/x", ".eca/x"):
+        for path in ("tools/x", ".eca/x", "modulesx/file.nix", "installerx/file.nix"):
             with self.subTest(path=path), self.assertRaises(core.ControllerError):
                 self.c.config_create(path, "x")
+        for directory in ("modules", "installer"):
+            created = f"{directory}/new.nix"
+            self.c.config_create(created, "alpha\n")
+            self.c.config_edit(created, "alpha", "beta")
+            self.assertEqual((self.root / created).read_text(), "beta\n")
 
     def test_edit_rejects_non_utf8(self):
         path = self.root / "hosts" / "binary.nix"

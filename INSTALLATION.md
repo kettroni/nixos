@@ -1,0 +1,55 @@
+# Build and install NixOS hosts
+
+> **Status:** The base installer ISO has been built, and 62 mocked installer tests and 31 NixOS MCP tests passed. These results are not an end-to-end installation test or a physical-hardware test. See the repository README and current build report for recorded end-to-end validation outcomes; do not infer them from the historical single-host desktop ISO trial. Physical hardware compatibility and Secure Boot remain unverified. This documentation makes no blanket readiness claim.
+
+## Host model
+
+The flake discovers host configurations automatically under `hosts/<name>/configuration.nix`. The current host names are `personal-laptop` and `personal-desktop`; names are labels, not credentials or policy-isolation boundaries. `modules/base.nix`, `workstation.nix`, `laptop.nix`, `host-identity.nix`, and `installer-storage.nix` provide shared base, workstation, laptop, identity, and encrypted installer-storage roles. The existing laptop configuration retains its hardware-specific filesystem UUIDs and KMonad device path. A newly generated host gets detected hardware configuration rather than a fixed device identity.
+
+`host-identity` sets the configured hostname when that host's system is built and activated. Editing or selecting a host does not change the hostname of the currently running system immediately; it takes effect only after a rebuild and activation.
+
+The host templates currently share the `kettroni` account and personal application configuration. A host name does not infer an organization, work policy, credentials, or isolation. Review and deliberately add any work-specific configuration in modules; do not assume organization policy is supplied automatically.
+
+## Build the base installer ISO
+
+From the source checkout, build the ISO with:
+
+```sh
+nix build --no-update-lock-file --no-write-lock-file 'path:/home/kettroni/nixos#base-iso' --out-link result-base --max-jobs 1 --cores 2
+```
+
+The command uses the checked-in lock file without updating it. The base live session uses Qtile; **Super+Enter** opens a terminal. Connect to the network with `nmtui` before installation. First run `sudo install-host --dry-run`: this read-only preview selects a host and disk but does not prepare or build the target system, and any minimum disk-size indication is provisional.
+
+## Guided install
+
+Use the bundled ISO on a generic **x86_64 UEFI** machine. The installer does not support a legacy-BIOS install workflow. Follow this sequence:
+
+1. Run `sudo install-host --dry-run` first. It previews host and disk selection only; it does not build the target or write to disk. Disk-size requirements shown before the build are provisional.
+2. Start the real flow with `sudo install-host`. Select either an existing host configuration from the embedded source snapshot or **new host**. For a new host, enter a valid lower-case name of 1–63 characters, then choose the `laptop` or `desktop` role. Existing hosts do not prompt for a new role.
+3. Select the target by checking its device path and displayed model, serial number, and capacity. This installer replaces the whole selected drive. It is not a dual-boot, partition-preserving, or keep-data mode; all contents, including Windows data, will be erased. Back up all required data and recovery material first. The installer does not make a backup.
+4. Before the potentially costly online preparation/build, confirm exactly `BUILD <name>` for the selected host. The installer generates target hardware configuration and builds the exact target system in temporary space before any disk erase. This build requires internet access and may need substantial live-system RAM and free Nix-store space. It uses raw log output and closed stdin, pins inputs with `--no-update-lock-file`, ignores untrusted flake settings rather than auto-trusting them, and uses configured Nix cache defaults. It does not update pinned input revisions. A preparation/build failure before disk erasure leaves the target drive unmodified.
+5. After a successful build and target recheck, verify the selected device again. Confirm the exact displayed erase phrase, `ERASE /dev/...`, then confirm exactly `I HAVE BACKED UP WHAT I NEED`. Do not continue if either the host or device is unclear.
+6. Enter a new `kettroni` login password twice; it must be at least 12 characters. Separately enter and verify a LUKS passphrase when prompted by `cryptsetup`. Use a supported USB keyboard and the Finnish keyboard layout for early-boot unlock.
+7. Wait for the installer to report success. Power off, remove the USB media, and boot from the installed disk. Unlock LUKS with its passphrase, then log in as `kettroni` with the local login password.
+
+The installer creates GPT with a 1 GiB FAT32 EFI system partition and a LUKS2-encrypted ext4 root partition using the remainder of the drive. It configures no disk swap or hibernation; the workstation profile uses zram swap. The generated system is for x86_64 UEFI only. Physical hardware compatibility and Secure Boot support remain unverified.
+
+When reinstalling an existing host, its host configuration and software policy are retained, but its hardware module is replaced with newly detected target hardware and the `installer-storage` secure-storage policy is applied. Former filesystem UUIDs are not preserved. Device-specific settings in the retained host configuration are not automatically adapted: for example, `personal-laptop` has a KMonad device path tied to its existing laptop. For a different laptop, create a new host with the `laptop` role instead of reusing that host's device-specific configuration.
+
+The installed system keeps the `kettroni` password hash in `/var/lib/nixos/kettroni-password.hash`, outside the Nix store. `users.mutableUsers = false` means a password changed only through the usual runtime `passwd` command may not survive a later activation; update the managed hash file as part of a deliberate password change. The installed root account is locked, SSH is disabled, and graphical autologin is disabled.
+
+The installer copies the exact built source snapshot to `/home/kettroni/nixos` and initializes a new Git repository with a new initial `HEAD`. It does not carry the source checkout's original Git history or remotes. The snapshot contains no credentials. The generated configuration and any later edits on the installed host are local to that machine; they are **not** automatically added back to the laptop's source checkout. To bring changes back, deliberately review and copy selected `hosts/<name>/` generated files or configuration changes, or configure and use a Git remote yourself. There is no automatic push and no copying of secrets.
+
+## Rebuild an existing NixOS installation
+
+Rebuilding an already installed named host is distinct from running `install-host`; it does not perform the installer's disk-replacement workflow. From `/home/kettroni/nixos`, the configured `sw` alias targets the named host. The equivalent explicit command for the laptop is:
+
+```sh
+sudo nixos-rebuild switch --flake /home/kettroni/nixos#personal-laptop
+```
+
+Use the intended host name in place of `personal-laptop` for another host. This documentation does not activate a rebuild.
+
+## Scope and validation limits
+
+Impermanence remains disabled. No physical disk has been written and no pinned input revision has been updated. The KMonad URL metadata in `flake.lock` was corrected without changing its pinned revision, `narHash`, or package. Keep end-to-end validation outcomes recorded separately in the repository README/current build report; the historical single-host desktop ISO trial is not evidence for this multi-host flow. Physical hardware compatibility and Secure Boot remain unverified. This documentation does not claim that end-to-end installation testing passed or make a blanket readiness claim.

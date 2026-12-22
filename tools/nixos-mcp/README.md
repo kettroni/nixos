@@ -1,9 +1,9 @@
 # NixOS configuration MCP controller
 
-This package provides an MCP server for the fixed repository `/home/kettroni/nixos` and an explicitly selected `laptop` or `desktop` host. The project ECA configuration selects the `laptop` host. Its ten tools are:
+This package provides an MCP server for the fixed repository `/home/kettroni/nixos` and an explicitly selected named flake host, such as `personal-laptop` or `personal-desktop`. The project ECA configuration selects the `personal-laptop` host. Its ten tools are:
 
 - `config_list`, `config_read`, `config_search`: inspect repository text files.
-- `config_edit`, `config_create`: make allowlisted configuration edits.
+- `config_edit`, `config_create`: make allowlisted configuration edits in `flake.nix`, `flake.lock`, and the `home/`, `hosts/`, `modules/`, and `installer/` trees.
 - `config_diff`: report the Git diff and untracked file names without staging.
 - `config_update`: explicitly update named flake inputs.
 - `config_validate`: snapshot and validate/build the selected host without activation.
@@ -23,10 +23,10 @@ Edits invalidate outstanding receipts. Jobs and receipts live only in the server
 When the package is not yet available through Home Manager, bootstrap it with:
 
 ```sh
-nix run --no-update-lock-file --no-write-lock-file path:/home/kettroni/nixos#nixos-config-mcp -- --root /home/kettroni/nixos --host laptop switch
+nix run --no-update-lock-file --no-write-lock-file path:/home/kettroni/nixos#nixos-config-mcp -- --root /home/kettroni/nixos --host personal-laptop switch
 ```
 
-The `switch` command validates first, displays the resulting information, asks for the exact typed confirmation `switch laptop`, and then requests operating-system authorization. The configured `sw` shell alias uses the packaged command with the laptop host. After the first activation, an already-running shell still has its old alias definition; start a new shell to load the updated alias. Until then, use this documented bootstrap command or ECA for first activation. The existing Qtile shortcut targeting `#default` is unchanged and remains outside this MCP approval flow.
+The `switch` command validates first, displays the resulting information, asks for the exact typed confirmation `switch personal-laptop`, and then requests operating-system authorization. The configured `sw` shell alias uses the packaged command with the `personal-laptop` host. After the first activation, an already-running shell still has its old alias definition; start a new shell to load the updated alias. Until then, use this documented bootstrap command or ECA for first activation. The Qtile `M-s` shortcut opens Alacritty and runs the same packaged `personal-laptop` switch command, including validation, typed confirmation, and OS authorization. An existing Qtile session must reload its configuration after activation to pick up the shortcut change.
 
 After changing server/package code or `.eca/config.json`, reload or reconnect the MCP server in ECA. After packaging checks, reconnect/reload the MCP server before relying on the updated package. ECA trust mode or remembered approvals can bypass per-call approval prompts; keep those disabled and approve once when the ECA approval gate is intended. Generic shell/editor tools and manually running `nixos-rebuild` are outside this gate.
 

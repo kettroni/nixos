@@ -33,7 +33,7 @@ class MCPIntegration(unittest.IsolatedAsyncioTestCase):
     async def test_stdio_lists_exact_tools_and_safe_read(self):
         params = StdioServerParameters(
             command=sys.executable,
-            args=["-B", str(self.server), "--root", str(self.root), "--host", "laptop"],
+            args=["-B", str(self.server), "--root", str(self.root), "--host", "personal-laptop"],
         )
         async with stdio_client(params) as (read, write):
             async with ClientSession(read, write) as session:
@@ -55,7 +55,7 @@ class MCPIntegration(unittest.IsolatedAsyncioTestCase):
     async def test_read_only_and_destructive_tool_annotations(self):
         params = StdioServerParameters(
             command=sys.executable,
-            args=["-B", str(self.server), "--root", str(self.root), "--host", "laptop"],
+            args=["-B", str(self.server), "--root", str(self.root), "--host", "personal-laptop"],
         )
         async with stdio_client(params) as (read, write):
             async with ClientSession(read, write) as session:
