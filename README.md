@@ -4,15 +4,19 @@ This flake automatically discovers named hosts with `hosts/<name>/configuration.
 
 ## Installation and current status
 
-See [INSTALLATION.md](INSTALLATION.md) for the host model, installer instructions, and scope limits.
+See [INSTALLATION.md](INSTALLATION.md) for the host model, installer instructions, and scope limits. For the complete laptop-to-USB-to-desktop checklist, see [Replace Windows on the desktop: step-by-step](INSTALLATION.md#replace-windows-on-the-desktop-step-by-step).
 
-### Verified results
+### Latest measured installation test — December 29, 2026
+
+See the [full installation test report](INSTALLATION-TEST-REPORT.md). The latest measured ISO has SHA-256 `d6f1ebab1a2d243f5c4019f987f910ef2a8d8478afbbdab079830efb35d974a3`; an exact `personal-desktop` full VM installation succeeded in **6m55s**, using **7.330 GiB**. Physical hardware and Secure Boot remain unverified.
+
+### Earlier validation results
 
 - The base ISO built; 62 installer tests and 31 NixOS MCP tests passed.
 - A fresh 48 GiB virtual disk completed an online install of new desktop-role host `test-workstation`: target build completed before the wipe, encrypted installation succeeded, and the installed system booted through its EFI loader.
 - The initial live-session test booted the extracted kernel/initrd directly via UEFI with diagnostic serial output. The installed EFI boot used the real loader with a temporary serial option.
 - The end-to-end install test was run on the preceding documentation-only revision. Comparison confirmed the installer implementation, runtime wrapper, and embedded configuration were the same; only `INSTALLATION.md` differed.
-- Final ISO artifact: `/home/kettroni/nixos/result-base/iso/nixos-25.11.20251117.89c2b23-x86_64-linux.iso` (2,919,235,584 bytes; SHA-256 `fd76ab480a6e8e178cd494d1beb6d5d931ada293580397bd54638d280c69ae5c`).
+- Earlier ISO artifact (superseded by the measured rebuild above): `/home/kettroni/nixos/result-base/iso/nixos-25.11.20251117.89c2b23-x86_64-linux.iso` (2,919,235,584 bytes; SHA-256 `fd76ab480a6e8e178cd494d1beb6d5d931ada293580397bd54638d280c69ae5c`).
 - Dry-run selection passed for existing `personal-desktop` and a new host. An incorrect `BUILD` confirmation was refused with the disk left blank.
 - Post-install checks passed for login and sudo; the password-hash file had owner UID 0 and mode 0600; detected hardware was saved; the local Git repository had no remotes; and the host-specific alias, Home Manager oneshot, and display manager checks passed with no failed units.
 

@@ -20,6 +20,104 @@ nix build --no-update-lock-file --no-write-lock-file 'path:/home/kettroni/nixos#
 
 The command uses the checked-in lock file without updating it. The base live session uses Qtile; **Super+Enter** opens a terminal. Connect to the network with `nmtui` before installation. First run `sudo install-host --dry-run`: this read-only preview selects a host and disk but does not prepare or build the target system, and any minimum disk-size indication is provisional.
 
+## Replace Windows on the desktop: step-by-step
+
+### Back up and prepare
+
+The installer erases the whole selected desktop drive. Writing the installer USB is a separate operation that erases the USB device. Before either operation, back up the Windows files and recovery material you need—including BitLocker recovery material—to storage separate from the desktop drive and USB. Check that the backup is readable. Disconnect the backup and, preferably, any unrelated drives from the desktop before installing.
+
+Prepare a spare USB drive of at least 8 GB. A wired keyboard and Ethernet connection are preferred for the desktop live session.
+
+### Use the current base ISO
+
+The existing ISO artifact is:
+
+```text
+/home/kettroni/nixos/result-base/iso/nixos-25.11.20251117.89c2b23-x86_64-linux.iso
+```
+
+`result-desktop` is superseded. No rebuild is needed to use the recorded artifact; the optional build instructions in [Build the base installer ISO](#build-the-base-installer-iso) are for rebuilding. An existing ISO is a snapshot and does not change when the checkout is edited. Changes to `/etc/installation.md` require rebuilding the ISO to appear in the live image. A rebuild may produce a different filename, size, or hash; the README's existing validation results do not automatically apply to a rebuilt image. Keep this guide accessible separately from the desktop being installed.
+
+### Identify and write the USB on the laptop
+
+On the **laptop**, run this before inserting the USB:
+
+```sh
+lsblk -o NAME,PATH,SIZE,MODEL,TRAN,TYPE,MOUNTPOINTS
+```
+
+Insert the spare USB and run the same command again. Identify the newly appearing whole device by its model, size, and transport. Stop if you cannot identify it confidently. The output must identify the USB device, not a partition; never select the laptop's internal disk.
+
+Unmount each mounted partition on the USB. For example, `sdX1` below is a placeholder for an actual verified USB partition; do not run it unchanged:
+
+```sh
+sudo umount /dev/sdX1
+```
+
+Write the ISO to the **whole USB device**, not a partition. Replace `/dev/sdX` with the verified whole-device path for the USB; the command overwrites that USB device:
+
+```sh
+sudo dd if=/home/kettroni/nixos/result-base/iso/nixos-25.11.20251117.89c2b23-x86_64-linux.iso of=/dev/sdX bs=4M status=progress conv=fsync
+```
+
+Wait for the command to finish successfully before removing the USB. If using a rebuilt ISO, substitute its actual filename rather than the recorded artifact path above.
+
+### Boot and check the desktop without installing
+
+Shut down Windows on the **desktop** and use its motherboard-specific boot-menu key to select the USB's UEFI boot entry. Legacy BIOS boot is unsupported. Secure Boot compatibility is unverified. If Secure Boot blocks booting, stop and review the desktop's firmware instructions. Do not assume the image is signed. Do not delete firmware keys or clear the TPM.
+
+In the live session, **Super+Enter** opens a terminal. Connect to the network with `nmtui`; internet access is needed for the target build. If possible, check the desktop keyboard, mouse, display, network, and audio. List the desktop's disks with:
+
+```sh
+lsblk -o NAME,PATH,SIZE,MODEL,SERIAL,TRAN,TYPE,MOUNTPOINTS
+```
+
+Confirm which internal desktop drive is the intended target. Do not proceed if display, network, or disk detection is broken. Hardware compatibility is not guaranteed.
+
+### Preview on desktop
+
+Run:
+
+```sh
+sudo install-host --dry-run
+```
+
+Select the existing `personal-desktop` host, not `personal-laptop`, and check the target device path, model, serial number, and capacity. The preview does not build or write to disk; it prints the selection and exits automatically. Any minimum-size indication is provisional. The installer filters USB/removable targets, but do not rely on that alone: if the installer offers the installer USB as a target, stop.
+
+### Install on desktop
+
+Start the real flow on the **desktop**:
+
+```sh
+sudo install-host
+```
+
+Select `personal-desktop` and the verified internal desktop disk. Before online preparation and build, enter the literal confirmation `BUILD personal-desktop`. The build needs internet access and may need substantial live-system RAM and free Nix-store space. If preparation or build fails before erasure, the disk remains unchanged; stop and save the error rather than proceeding.
+
+After the build and target recheck, verify the device again. Enter the exact displayed erase phrase for the actual device, in the form `ERASE /dev/...`, then enter exactly `I HAVE BACKED UP WHAT I NEED`. The selected desktop disk, including Windows and all other data on it, will be erased.
+
+Enter the new `kettroni` login password twice; it must be at least 12 characters. Separately enter and verify the LUKS passphrase when prompted by `cryptsetup`. The documented early-boot layout is Finnish: check the live keyboard layout and do not assume symbols map the same way between layouts. Keep both credentials safe.
+
+Wait for an explicit success report. If installation fails, stop and preserve the error instead of rerunning an erasure flow. For partition layout, security details, and the generic new-host variant, see [Guided install](#guided-install) below.
+
+### Boot installed system and verify
+
+Only after explicit success, shut down the **desktop**:
+
+```sh
+sudo poweroff
+```
+
+Wait for shutdown, remove the USB, and power on the desktop. Unlock LUKS with its passphrase, then log in as `kettroni` with the login password. Open a terminal with **Super+Enter** and check:
+
+```sh
+hostname
+systemctl --failed
+sudo -v
+```
+
+Expect hostname `personal-desktop`, no failed system services, and successful sudo authentication. Also check the desktop's network, audio, monitors, and applications. The installed configuration is at `/home/kettroni/nixos` on the desktop. Keep the backups and USB safely; do not rerun the installer for normal rebuilds.
+
 ## Guided install
 
 Use the bundled ISO on a generic **x86_64 UEFI** machine. The installer does not support a legacy-BIOS install workflow. Follow this sequence:
