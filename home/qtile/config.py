@@ -44,13 +44,14 @@ keys = [
     EzKey("M-t", lazy.window.toggle_floating(), desc="Toggle floating on the focused window"),
 
     # qtile
+    EzKey("M-q", lazy.spawn("homerow-modifiers-toggle")),
     EzKey("M-C-r", lazy.reload_config(), desc="Reload the config"),
     EzKey("M-C-q", lazy.shutdown(), desc="Shutdown Qtile"),
 
     # Programs
     EzKey("M-r", lazy.spawncmd(), desc="Spawn a command using a prompt widget"),
     EzKey("M-u", lazy.spawn("emacs")),
-    EzKey("M-s", lazy.spawn("alacritty -e nixos-config-mcp --root /home/kettroni/nixos --host laptop switch"), desc="Validate and switch laptop configuration"),
+    EzKey("M-s", lazy.spawn("alacritty -e sw"), desc="Validate and switch configuration."),
     EzKey("M-i", lazy.spawn("chromium"), desc="Open chromium"),
 
     # Audio
