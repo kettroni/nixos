@@ -45,6 +45,16 @@ The packaged `nixos-config-mcp --root /home/kettroni/nixos --host personal-lapto
 
 Reload an existing shell after activating alias changes and reload Qtile's configuration after activating shortcut changes. Edit source files as your normal user; administrative privileges are for activation, not routine edits to this checkout.
 
+## ECA settings
+
+`home/eca-settings.nix` and `home/eca.nix` manage the global ECA configuration for both `personal-laptop` and `personal-desktop`, including the existing orchestrator and worker models and prompts. The repository MCP launcher targets the host configured when Nix evaluates the system; it does not select a host from ECA's runtime environment. The Lisp MCP is laptop-only and uses an external checkout that is not deployed by this repository.
+
+Credentials and authentication remain local; do not put secrets in Git or the Nix store. After activating with `sw`, restart ECA or start a new chat to load the generated configuration. Edit the source Nix files, not the generated configuration link.
+
+On an existing system, if `~/.config/eca/config.json` is an unmanaged regular file, move it aside to a private, non-existing backup path before the first `sw`; do not overwrite an existing backup. No move is needed if the file is absent. The generated configuration is managed by Home Manager; this setup does not configure forced overwrites or backups for that existing file.
+
+To deploy changes to the other computer, commit and push these repository changes from the source machine, then pull on the other computer and run `sw`. Preserve generated desktop hardware configuration files and resolve any repository divergence before deployment. This workflow does not assume the installed checkout already has a remote or shared history.
+
 ## Audit snapshot (historical laptop snapshot)
 
 The observations below come from the earlier laptop audit and are historical, not current validation of the desktop workflow or guarantees about every file or service:

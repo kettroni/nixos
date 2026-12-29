@@ -8,6 +8,7 @@ in {
     ./keyboard
     ./qtile
     ./git.nix
+    ./eca.nix
   ];
 
   services.picom = {

@@ -1,19 +1,8 @@
 {
   "mcpServers": {
     "nixos": {
-      "command": "nix",
-      "args": [
-        "run",
-        "--no-update-lock-file",
-        "--no-write-lock-file",
-        "path:/home/kettroni/nixos#nixos-config-mcp",
-        "--",
-        "--root",
-        "/home/kettroni/nixos",
-        "--host",
-        "personal-laptop",
-        "serve"
-      ]
+      "command": "nixos-config-eca-mcp",
+      "args": []
     }
   },
   "toolCall": {
