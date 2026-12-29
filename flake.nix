@@ -88,6 +88,10 @@
         specialArgs = { inherit inputs hostInstaller; hostName = "nixos-installer"; installerPackage = hostInstaller; };
         modules = [ ./installer/iso.nix inputs.home-manager.nixosModules.default ];
       };
+      minimalIso = lib.nixosSystem {
+        specialArgs = { installerPackage = hostInstaller; };
+        modules = [ ./installer/minimal-iso.nix ];
+      };
     in {
       nixosConfigurations = hostConfigurations;
 
@@ -95,12 +99,29 @@
         nixos-config-mcp = nixosConfigMcp;
         host-installer = hostInstaller;
         base-iso = baseIso.config.system.build.isoImage;
+        minimal-iso = minimalIso.config.system.build.isoImage;
       };
       apps.${system}.nixos-config-mcp = {
         type = "app";
         program = "${nixosConfigMcp}/bin/nixos-config-mcp";
         meta.description = nixosConfigMcp.meta.description;
       };
-      checks.${system} = { nixos-config-mcp = nixosConfigMcp; host-installer = hostInstaller; };
+      checks.${system} = {
+        nixos-config-mcp = nixosConfigMcp;
+        host-installer = hostInstaller;
+        minimal-iso-settings = assert lib.all (entry: entry.assertion) minimalIso.config.assertions;
+          assert !minimalIso.config.services.xserver.enable;
+          assert !minimalIso.config.services.openssh.enable;
+          assert minimalIso.config.users.users.root.hashedPassword == "!";
+          assert minimalIso.config.users.users.nixos.hashedPassword == "!";
+          assert !(minimalIso.config ? home-manager);
+          assert minimalIso.config.services.getty.autologinUser == "kettroni";
+          assert minimalIso.config.security.sudo.wheelNeedsPassword == false;
+          assert minimalIso.config.networking.networkmanager.enable;
+          assert lib.elem "size=90%" minimalIso.config.fileSystems."/nix/.rw-store".options;
+          assert minimalIso.config.fileSystems."/nix/.rw-store".neededForBoot;
+          assert minimalIso.config.isoImage.makeEfiBootable && minimalIso.config.isoImage.makeUsbBootable;
+          pkgs.runCommand "minimal-iso-settings" { } "touch $out";
+      };
     };
 }

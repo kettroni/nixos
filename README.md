@@ -4,7 +4,7 @@ This flake automatically discovers named hosts with `hosts/<name>/configuration.
 
 ## Installation and current status
 
-See [INSTALLATION.md](INSTALLATION.md) for the host model, installer instructions, and scope limits. For the complete laptop-to-USB-to-desktop checklist, see [Replace Windows on the desktop: step-by-step](INSTALLATION.md#replace-windows-on-the-desktop-step-by-step).
+See [INSTALLATION.md](INSTALLATION.md) for the host model, installer instructions, and scope limits. For the complete laptop-to-USB-to-desktop checklist, see [Replace Windows on the desktop: step-by-step](INSTALLATION.md#replace-windows-on-the-desktop-step-by-step). A separate smaller, command-line-only installer is available as `packages.x86_64-linux.minimal-iso`; see [Smaller command-line installer ISO](INSTALLATION.md#smaller-command-line-installer-iso) for its build and live-session guidance. The smaller ISO has been built and passed UEFI console-boot and existing/new-host dry-run checks; see [minimal installer validation](MINIMAL-INSTALLER-TEST.md). A full installation from this image has not been rerun, and the graphical ISO measurements below do not establish its memory or download requirements.
 
 ### Latest measured installation test — December 29, 2026
 

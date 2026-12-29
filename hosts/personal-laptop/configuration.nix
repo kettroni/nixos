@@ -11,6 +11,7 @@
   services = {
     # Enable touchpad support (enabled default in most desktopManager).
     libinput.enable = true;
+    udisks2.enable = true;
 
     xserver = {
       enable = true;

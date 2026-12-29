@@ -20,6 +20,30 @@ nix build --no-update-lock-file --no-write-lock-file 'path:/home/kettroni/nixos#
 
 The command uses the checked-in lock file without updating it. The base live session uses Qtile; **Super+Enter** opens a terminal. Connect to the network with `nmtui` before installation. First run `sudo install-host --dry-run`: this read-only preview selects a host and disk but does not prepare or build the target system, and any minimum disk-size indication is provisional.
 
+## Smaller command-line installer ISO
+
+The separate `minimal-iso` output is designed to reduce live-image size by using the pinned NixOS minimal installation-CD profile and xz SquashFS compression. It does not import the workstation profile or Home Manager into the live system. It embeds the installer and the filtered configuration source; selecting the existing `personal-desktop` host or creating a new host with the `desktop` role still builds the normal full installed desktop system. The existing `base-iso` output and its `result-base` link remain separate and unchanged.
+
+Build it from the source checkout with the checked-in lock file:
+
+```sh
+nix build --no-update-lock-file --no-write-lock-file 'path:/home/kettroni/nixos#minimal-iso' --out-link result-minimal --max-jobs 1 --cores 2
+```
+
+List the actual image filename produced by this build rather than assuming it matches the base image:
+
+```sh
+find result-minimal/iso -maxdepth 1 -type f -name '*.iso' -printf '%f\n'
+```
+
+Use the filename printed there for subsequent copy and verification commands. This smaller ISO boots to a Finnish-layout text console and automatically logs in locally as `kettroni`; local sudo is passwordless, while root and `nixos` logins are locked and SSH is off. There is no live Qtile session or **Super+Enter** terminal shortcut. Read the guide with `less /etc/installation.md`, connect with `nmtui`, run `sudo install-host --dry-run`, and start `sudo install-host` only when ready. Internet access is required for the pre-erase target preparation/build; this is not an offline installer.
+
+The writable live Nix-store overlay has a tmpfs size limit of `90%`. This is a RAM-backed upper bound, not reserved or supplied RAM; zram is enabled but does not add physical RAM. The exact target system is built in temporary space before disk erasure, so the build still needs substantial actually available memory and writable store space. Check `free -h` and `df -h /nix/store` in the live session. No numeric minimum is established here. If preparation or build fails before erasure, stop; do not proceed to the erase confirmations.
+
+A smaller image does not repair a faulty USB drive. Before installing, verify that the downloaded/copied ISO is the intended build and compare its SHA-256 with a read-back hash of the written USB data using the actual new ISO size; do not reuse the old base ISO's size or hash. Stop if the source and read-back hashes do not match. Consult the README for this image’s current validation status; existing graphical ISO build, boot, and full-VM installation results do not validate this minimal image or its resource needs.
+
+The desktop-specific steps below describe the graphical `base-iso` where they mention Qtile or **Super+Enter**. When using `minimal-iso`, use the text console and commands described above instead, and substitute the actual `result-minimal/iso/` filename in USB-writing commands. The backup, target-identification, confirmation, and erase warnings apply to both images.
+
 ## Replace Windows on the desktop: step-by-step
 
 ### Back up and prepare

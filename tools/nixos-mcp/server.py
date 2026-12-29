@@ -83,6 +83,17 @@ def wait_job(controller, job_id):
         time.sleep(0.25)
 
 
+def confirm_switch(host):
+    try:
+        with open("/dev/tty", "r") as tty_in, open("/dev/tty", "w") as tty_out:
+            print(f"Type exactly 'switch {host}' to authorize activation:", file=tty_out, flush=True)
+            confirmation = tty_in.readline()
+    except OSError as exc:
+        raise ControllerError("cannot open /dev/tty for confirmation") from exc
+    if confirmation.rstrip("\r\n") != f"switch {host}":
+        raise ControllerError("confirmation did not match")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", required=True)
@@ -106,14 +117,7 @@ def main(argv=None):
                 f"Source digest: {receipt['source_digest']}\nDiff summary: {controller.config_diff()}",
                 file=sys.stderr,
             )
-            try:
-                tty = open("/dev/tty", "r+")
-            except OSError as exc:
-                raise ControllerError("cannot open /dev/tty for confirmation") from exc
-            with tty:
-                print(f"Type exactly 'switch {args.host}' to authorize activation:", file=tty, flush=True)
-                if tty.readline().rstrip("\r\n") != f"switch {args.host}":
-                    raise ControllerError("confirmation did not match")
+            confirm_switch(args.host)
             started = controller.config_switch(receipt["validation_id"])
             result = wait_job(controller, started["job_id"])
             if result["status"] != "succeeded":
