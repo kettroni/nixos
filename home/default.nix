@@ -32,6 +32,7 @@ in {
     packages = with pkgs; [
       chromium
       feh
+      pulsemixer
       (pkgs.callPackage ../tools/nixos-mcp { })
     ];
   };

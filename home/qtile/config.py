@@ -24,7 +24,7 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 
-from libqtile import bar, layout, qtile, widget
+from libqtile import bar, hook, layout, qtile, widget
 from libqtile.config import Click, Drag, Group, Key, Match, Screen, EzKey
 from libqtile.lazy import lazy
 from libqtile.utils import guess_terminal
@@ -32,12 +32,59 @@ from libqtile.utils import guess_terminal
 mod = "mod4"
 terminal = "alacritty"
 
+
+def workspace_screen(qtile, name):
+    if len(qtile.screens) < 2:
+        return qtile.current_screen
+    if name in ("1", "2"):
+        return max(qtile.screens, key=lambda screen: screen.x)
+    if name in ("3", "4"):
+        return min(qtile.screens, key=lambda screen: screen.x)
+    return qtile.current_screen
+
+
+def focus_workspace(qtile, name):
+    screen = workspace_screen(qtile, name)
+    qtile.groups_map[name].toscreen(screen.index, toggle=False)
+    qtile.focus_screen(screen.index)
+
+
+def move_to_workspace(qtile, name):
+    if qtile.current_window is not None:
+        qtile.current_window.togroup(name, switch_group=False)
+        focus_workspace(qtile, name)
+
+
+def focus_or_launch_pulsemixer(qtile):
+    """Focus the mixer window, or launch it with a distinctive window class."""
+    for group in qtile.groups:
+        for window in group.windows:
+            if "qtile-pulsemixer" in (window.get_wm_class() or ()):
+                if group.name in ("1", "2", "3", "4") or group.screen is None:
+                    focus_workspace(qtile, group.name)
+                else:
+                    qtile.focus_screen(group.screen.index)
+                window.minimized = False
+                group.focus(window, warp=True)
+                return
+    qtile.spawn([
+        terminal,
+        "--class",
+        "qtile-pulsemixer",
+        "--title",
+        "pulsemixer",
+        "-e",
+        "pulsemixer",
+    ])
+
+
 keys = [
     # https://docs.qtile.org/en/latest/manual/config/lazy.html
 
     # window functions
     EzKey("M-h", lazy.layout.next(), desc="Move window focus to other window"),
     EzKey("M-<Return>", lazy.spawn(terminal), desc="Launch terminal"),
+    EzKey("M-p", lazy.function(focus_or_launch_pulsemixer), desc="Open or focus pulsemixer"),
     EzKey("M-<tab>", lazy.next_layout(), desc="Toggle between layouts"),
     EzKey("M-w", lazy.window.kill(), desc="Kill focused window"),
     EzKey("M-m", lazy.window.toggle_fullscreen(), desc="Toggle fullscreen on the focused window"),
@@ -69,36 +116,34 @@ groups = [Group(i) for i in "123456789"]
 for i in groups:
     keys.extend(
         [
-            # mod1 + group number = switch to group
+            # Super + group number = switch to group
             Key(
                 [mod],
                 i.name,
-                lazy.group[i.name].toscreen(),
+                lazy.function(focus_workspace, i.name),
                 desc="Switch to group {}".format(i.name),
             ),
-            # mod1 + shift + group number = switch to & move focused window to group
+            # Super + Shift + group number = move focused window to group
             Key(
                 [mod, "shift"],
                 i.name,
-                lazy.window.togroup(i.name, switch_group=True),
-                desc="Switch to & move focused window to group {}".format(i.name),
+                lazy.function(move_to_workspace, i.name),
+                desc="Move focused window to group {}".format(i.name),
             ),
-            # Or, use below if you prefer not to switch to that group.
-            # # mod1 + shift + group number = move focused window to group
-            # Key([mod, "shift"], i.name, lazy.window.togroup(i.name),
-            #     desc="move focused window to group {}".format(i.name)),
         ]
     )
 
 
-for g,k in [('1', 'j'),
-            ('2', 'k'),
-            ('3', 'l'),
-            ]:
+for g, k in [('1', 'j'),
+             ('2', 'k'),
+             ('3', 'l'),
+             ('4', '<comma>')]:
     keys.extend(
         [
-            EzKey("M-"+k, lazy.group[g].toscreen()),
-            EzKey("M-S-"+k, lazy.window.togroup(g, switch_group=True)),
+            EzKey("M-" + k, lazy.function(focus_workspace, g),
+                  desc="Switch to group {}".format(g)),
+            EzKey("M-S-" + k, lazy.function(move_to_workspace, g),
+                  desc="Move focused window to group {}".format(g)),
         ])
 
 
@@ -125,14 +170,18 @@ widget_defaults = dict(
 )
 extension_defaults = widget_defaults.copy()
 
-screens = [
-    Screen(
+
+def make_screen():
+    return Screen(
         wallpaper="/home/kettroni/.config/qtile/background.png",
         wallpaper_mode="stretch",
         bottom=bar.Bar(
             [
                 #widget.CurrentLayout(),
-                widget.GroupBox(highlight_method="text", hide_unused=True),
+                widget.GroupBox(
+                    highlight_method="text", hide_unused=True,
+                    disable_drag=True, use_mouse_wheel=False,
+                ),
                 widget.Prompt(),
                 widget.WindowName(),
                 #widget.Chord(
@@ -154,8 +203,45 @@ screens = [
             ],
             24,
         ),
-    ),
-]
+    )
+
+
+screens = [make_screen(), make_screen()]
+
+
+@hook.subscribe.startup_complete
+@hook.subscribe.screens_reconfigured
+def configure_workspace_screens():
+    # X must arrange outputs with the main monitor on the right; this does not activate outputs.
+    if len(qtile.screens) < 2:
+        for screen in qtile.screens:
+            if screen.bottom is None:
+                continue
+            for item in screen.bottom.widgets:
+                if isinstance(item, widget.GroupBox):
+                    item.visible_groups = None
+                    item.bar.draw()
+        return
+
+    main = workspace_screen(qtile, "1")
+    secondary = workspace_screen(qtile, "3")
+    if main.group is None or main.group.name not in ("1", "2"):
+        qtile.groups_map["1"].toscreen(main.index, toggle=False)
+    if secondary.group is None or secondary.group.name not in ("3", "4"):
+        qtile.groups_map["3"].toscreen(secondary.index, toggle=False)
+
+    for screen in qtile.screens:
+        if screen.bottom is None:
+            continue
+        visible_groups = (
+            ["1", "2", "5", "6", "7", "8", "9"] if screen is main
+            else ["3", "4"] if screen is secondary
+            else None
+        )
+        for item in screen.bottom.widgets:
+            if isinstance(item, widget.GroupBox):
+                item.visible_groups = visible_groups
+                item.bar.draw()
 
 # Drag floating layouts.
 mouse = [
