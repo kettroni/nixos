@@ -1,0 +1,375 @@
+#+title: Arki implementation backlog
+#+startup: overview
+#+todo: TODO IN-PROGRESS BLOCKED | DONE
+
+* Resume here without chat history
+Read [[file:arki.org][the design and phase gates]] first. This file owns task status; the design owns
+behavior. Private values stay outside the checkout: the optional local Org
+shortcut one directory up points to the private profile. It is not a backup or
+executable config. On a new machine restore that separately over a trusted
+channel. Do not copy it into fixtures, build inputs, logs or issue descriptions.
+
+Initial next action: A10. No implementation or deployment is claimed. Use
+fictional data through the recovery drill. At each handoff:
+1. Check Git status and existing changes. Resume IN-PROGRESS first; otherwise
+   take the earliest TODO with all dependencies DONE. Dependencies are manual.
+   BLOCKED needs a reason and unblock condition. Keep IDs stable when splitting.
+2. Read the corresponding design section. Targets are proposed paths relative
+   to the checkout; verify conventions before editing. Record decisions and
+   rejected alternatives in the design, not just in chat.
+3. Test the stated outcome and failure case. Use isolated Emacs batch ERT tests
+   under household/tests/ for Lisp and evaluate affected hosts for Nix changes.
+   Record commands, pass/fail, outstanding device checks and next action under
+   the task. Do not mark DONE on a mock alone when a device test is required.
+4. Review the phase gate in the design. Keep a rollback path. Activation,
+   commits and pushes require separate approval. Update this document on disk.
+
+* Phase 0 — Specification
+** DONE A00 Preserve the design
+:PROPERTIES:
+:CUSTOM_ID: A00
+:DEPENDS_ON: none
+:END:
+Evidence: [[file:arki.org][design]] sections A–K and gates 0–9. Private onboarding is not complete.
+
+* Phase 1 — First desktop workflow (I, K)
+** TODO A10 Map both clients and isolate test data
+:PROPERTIES:
+:CUSTOM_ID: A10
+:DEPENDS_ON: A00
+:END:
+Target: =household/tests/=
+- [ ] Trace flake, shared Home Manager imports and both init paths. Define temporary Org roots and fictional fixtures.
+- [ ] Verify: Batch Emacs reads only fixtures; a missing root fails safely without touching real files.
+
+** TODO A11 Expose shared client and server roles
+:PROPERTIES:
+:CUSTOM_ID: A11
+:DEPENDS_ON: A10
+:END:
+Target: =modules/household/default.nix=
+- [ ] Declare independent roles, endpoint and configurable state root. Connect shared Emacs loader via home/emacs/default.nix without replacing init.
+- [ ] Verify: Evaluate disabled, laptop dual role, desktop client and server-only configurations; no personal values in outputs.
+
+** TODO A12 Define record and preference contracts
+:PROPERTIES:
+:CUSTOM_ID: A12
+:DEPENDS_ON: A11
+:END:
+Target: =household/lisp/arki-core.el=
+- [ ] Implement ID links, owner vs participants, effort, dates, source templates and private overrides over defaults.
+- [ ] Verify: Rename and move a heading, reload preferences and rebuild. Links and edits survive; reject duplicate IDs.
+
+** TODO A13 Capture and triage from Emacs
+:PROPERTIES:
+:CUSTOM_ID: A13
+:DEPENDS_ON: A12
+:END:
+Target: =household/lisp/arki-capture.el=
+- [ ] Create inbox, calendar, tasks, appointments and shopping captures; allow title-only input and later assignment.
+- [ ] Verify: Cancel without writing, then capture, schedule, reschedule and complete; reopen in plain Org.
+
+** TODO A14 Show timed subheadings and recurring tasks
+:PROPERTIES:
+:CUSTOM_ID: A14
+:DEPENDS_ON: A13
+:END:
+Target: =household/lisp/arki-agenda.el=
+- [ ] Provide today and week commands beside standard agenda; expand morning and selected chore steps, collapse untimed lists.
+- [ ] Verify: Moving a 30-minute block moves three relative steps, counts 30 minutes once and preserves completed steps. Recurrence creates one successor.
+
+** TODO A15 Teach the first desktop workflow
+:PROPERTIES:
+:CUSTOM_ID: A15
+:DEPENDS_ON: A14
+:END:
+Target: =household/docs/getting-started.org=
+- [ ] Document named commands, review, recovery from mistakes and optional bindings after trying both computers.
+- [ ] Verify: On both clients with isolated fixtures complete capture through weekly review without the phone or daemon.
+
+* Phase 2 — Server and Android prototypes (A, D, I)
+** TODO A20 Run isolated headless Emacs
+:PROPERTIES:
+:CUSTOM_ID: A20
+:DEPENDS_ON: A15
+:END:
+Target: =modules/household/server.nix=
+- [ ] Pin compatible Emacs/API sources; share minimal Lisp, configure service identity, restart and restricted state access.
+- [ ] Verify: Start without login; restart interactive Emacs and service separately. Confirm persistent fixture and no secrets in logs.
+
+** TODO A21 Protect one writable tree
+:PROPERTIES:
+:CUSTOM_ID: A21
+:DEPENDS_ON: A20
+:END:
+Target: =household/lisp/arki-store.el=
+- [ ] Prototype desktop remote files plus server writes. Compare revisions, serialize changes, persist request IDs and surface conflicts.
+- [ ] Verify: Concurrent saves preserve both edits or require resolution; timeout and retry insert once. Offline host never appears as empty data.
+
+** TODO A22 Test LAN access and privacy boundaries
+:PROPERTIES:
+:CUSTOM_ID: A22
+:DEPENDS_ON: A21
+:END:
+Target: =modules/household/networking.nix=
+- [ ] Authenticate Android, restrict binding and firewall, separate shared and private data at source.
+- [ ] Verify: Reject unauthorized access. Search, widgets, captures, summaries and raw responses exclude private canaries. No public listener.
+
+** TODO A23 Prove Mova capture and shopping
+:PROPERTIES:
+:CUSTOM_ID: A23
+:DEPENDS_ON: A22
+:END:
+Target: =household/tests/mobile.org=
+- [ ] Exercise dynamic forms, today, timed rows or fallback, completion, shopping additions and refresh on Android.
+- [ ] Verify: Desktop sees one item; phone sees completion. Record notification behavior while asleep, disconnected and reconnected.
+
+** TODO A24 Prototype alternating sets on one phone
+:PROPERTIES:
+:CUSTOM_ID: A24
+:DEPENDS_ON: A23
+:END:
+Target: =household/lisp/arki-session.el=
+- [ ] Use active session state and Mova forms; compare compact capture with advancing forms. Document navigation burden.
+- [ ] Verify: Two fictional lifters alternate, prefill distinct loads, undo wrong person, resume and retry without double advance.
+
+** TODO A25 Choose mobile path and remote access
+:PROPERTIES:
+:CUSTOM_ID: A25
+:DEPENDS_ON: A24
+:END:
+Target: =household/docs/architecture.org=
+- [ ] Record Mova pass/fail. Prefer server logic; add a narrow authenticated form only for failed workflows. Check router reachability before WireGuard.
+- [ ] Verify: Test shopping and logging from mobile data over private access. Document transport fallback and missing features, not router secrets.
+
+* Phase 3 — Recovery before real data (A, I)
+** TODO A30 Snapshot and copy private state
+:PROPERTIES:
+:CUSTOM_ID: A30
+:DEPENDS_ON: A25
+:END:
+Target: =modules/household/backup.nix=
+- [ ] Version text locally outside public Git, snapshot before plan writes and copy settings, profile and attachments to desktop.
+- [ ] Verify: Disconnect destination, report failure, retry and verify content without deleting last good copy.
+
+** TODO A31 Rehearse migration and rollback
+:PROPERTIES:
+:CUSTOM_ID: A31
+:DEPENDS_ON: A30
+:END:
+Target: =household/docs/recovery.org=
+- [ ] Stop writers, restore to isolated server-only root, verify permissions and links, switch test endpoint then revert.
+- [ ] Verify: Interrupt a capture, restore text and attachments, compare IDs and checksums, test writes and verify original unchanged.
+
+** TODO A32 Onboard privately with approval
+:PROPERTIES:
+:CUSTOM_ID: A32
+:DEPENDS_ON: A31
+:END:
+Target: =household/docs/getting-started.org=
+- [ ] Document local override entry from private profile, unknowns to confirm and explicit live cutover checklist.
+- [ ] Verify: Obtain approval before real data. Verify rebuild preserves overrides and test records cannot mix with live state.
+
+* Phase 4 — Calendar and routines (B, F)
+** TODO A40 Expand calendars and exceptions
+:PROPERTIES:
+:CUSTOM_ID: A40
+:DEPENDS_ON: A32
+:END:
+Target: =household/lisp/arki-calendar.el=
+- [ ] Model term windows, anchored alternate weeks, irregular exceptions, uncertain extensions, local dates and breaks.
+- [ ] Verify: Test Helsinki clock changes, holiday and term boundaries, cancelled events and unknown dates without inventing occurrences.
+
+** TODO A41 Compute individual and common availability
+:PROPERTIES:
+:CUSTOM_ID: A41
+:DEPENDS_ON: A40
+:END:
+Target: =household/lisp/arki-availability.el=
+- [ ] Protect routines, calculate work balances, compatible overlaps, route changes, buffers and uncertain windows.
+- [ ] Verify: Combined trip avoids redundant return; transit work counted once, no double lunch deduction or automatic assignments.
+
+** TODO A42 Compose routines and linked preparation
+:PROPERTIES:
+:CUSTOM_ID: A42
+:DEPENDS_ON: A41
+:END:
+Target: =household/lisp/arki-routines.el=
+- [ ] Support early/full mornings, evening packing, block-only routines, relative weekends, reminders without streaks and expiring modes.
+- [ ] Verify: Move or cancel a visit; preserve valid checks and deduplicate equipment. Return from away without arrears or reassignment.
+
+** TODO A43 Build approval-based Sunday planning
+:PROPERTIES:
+:CUSTOM_ID: A43
+:DEPENDS_ON: A42
+:END:
+Target: =household/lisp/arki-plan.el=
+- [ ] Look two weeks ahead, suggest flexible tasks, flag overload, protect personal and shared time, generate daily reviews and shared chalkboard.
+- [ ] Verify: Reject a suggestion, approve another and rerun twice; no duplicated tasks, lost manual changes or private details. Restore pre-plan snapshot.
+
+** TODO A44 Deliver restrained reminders
+:PROPERTIES:
+:CUSTOM_ID: A44
+:DEPENDS_ON: A43
+:END:
+Target: =household/lisp/arki-reminders.el=
+- [ ] Implement departure offsets, meeting prompts, prep stages, optional summaries and dedicated reviews using tested delivery path.
+- [ ] Verify: Reschedule and cancel without stale alerts. Check actual phone with host asleep; retain existing calendar until critical reminder limits are understood.
+
+* Phase 5 — Household upkeep (E)
+** TODO A50 Define room bundles and handoffs
+:PROPERTIES:
+:CUSTOM_ID: A50
+:DEPENDS_ON: A44
+:END:
+Target: =household/templates/chores.org=
+- [ ] Model primary, either, rotating and joint work; completion-relative, conditional, seasonal and fixed windows. Add laundry transfer and supply capture.
+- [ ] Verify: Covering a task leaves ownership intact. One wash creates one folding task. Missed chores collapse; deadlines survive.
+
+** TODO A51 Separate active and passive time
+:PROPERTIES:
+:CUSTOM_ID: A51
+:DEPENDS_ON: A50
+:END:
+Target: =household/lisp/arki-effort.el=
+- [ ] Add pause, resume, stop and correction; distinguish robot runtime and joint work from active time. Show workload without reassignment.
+- [ ] Verify: Parallel 45-minute cleanup occupies one slot and records both participants. Exclude abandoned clocks and passive runtime.
+
+* Phase 6 — Training (D)
+** TODO A60 Snapshot reusable workout templates
+:PROPERTIES:
+:CUSTOM_ID: A60
+:DEPENDS_ON: A51 A24
+:END:
+Target: =household/lisp/arki-training.el=
+- [ ] Implement solo and shared A/B sequences, variations, optional warm-ups and participant-specific history.
+- [ ] Verify: Skipped session leaves next template unchanged; solo attendance advances one person. Template edits never rewrite past results.
+
+** TODO A61 Finish the one-phone workflow
+:PROPERTIES:
+:CUSTOM_ID: A61
+:DEPENDS_ON: A60
+:END:
+Target: =household/lisp/arki-session.el=
+- [ ] Use chosen UI for unequal sets, substitutions, corrections, restart, swimming metres and optional activities. Show previous results and on-demand Org tables.
+- [ ] Verify: Complete realistic alternating session on Android, then swim-only. Check history, records, volume, planned vs done and duration; no automatic progression.
+
+* Phase 7 — Food in useful increments (C)
+** TODO A70 Build recipes and preferences
+:PROPERTIES:
+:CUSTOM_ID: A70
+:DEPENDS_ON: A61
+:END:
+Target: =household/lisp/arki-recipes.el=
+- [ ] Separate ingredients, store products and components. Preserve Finnish names, metric units, sources, individual exclusions and trial states.
+- [ ] Verify: Swap brands without editing recipe. Failed trial reassigns remaining containers and offers alternative. Reject unknown density conversions.
+
+** TODO A71 Plan overlapping menu cycles
+:PROPERTIES:
+:CUSTOM_ID: A71
+:DEPENDS_ON: A70
+:END:
+Target: =household/lisp/arki-menu.el=
+- [ ] Keep active, collected and draft weeks independent; include pantry breakfasts, packed lunches, dinners and meals away.
+- [ ] Verify: Simulate Saturday order, following Friday pickup and Sunday prep. A restaurant change cannot rewrite submitted order.
+
+** TODO A72 Consolidate shopping and pantry
+:PROPERTIES:
+:CUSTOM_ID: A72
+:DEPENDS_ON: A71
+:END:
+Target: =household/lisp/arki-shopping.el=
+- [ ] Merge compatible units, stock reservations, incoming orders, pack rounding, household supplies and manual items by store.
+- [ ] Verify: 1200 g needed with 600 g on hand and 200 g reserved buys one 1 kg pack. Refresh preserves manual items.
+
+** TODO A73 Reconcile pickup and prepared batches
+:PROPERTIES:
+:CUSTOM_ID: A73
+:DEPENDS_ON: A72
+:END:
+Target: =household/lisp/arki-stock.el=
+- [ ] Track missing and substituted goods, batch locations, labels, remaining containers, storage and reheating notes.
+- [ ] Verify: Uncollected items unavailable; repeated collection cannot double stock. Move a dinner to freezer and consume once.
+
+** TODO A74 Import purchases and summarize costs
+:PROPERTIES:
+:CUSTOM_ID: A74
+:DEPENDS_ON: A73
+:END:
+Target: =household/lisp/arki-purchases.el=
+- [ ] Use redacted examples to evaluate receipt and order formats. Match locally, review uncertainties and retain manual entry.
+- [ ] Verify: Duplicate receipt leaves counts unchanged. Compare estimates, actual unit prices, recipe costs and waste without retailer access.
+
+** TODO A75 Separate personal nutrition records
+:PROPERTIES:
+:CUSTOM_ID: A75
+:DEPENDS_ON: A74
+:END:
+Target: =household/lisp/arki-personal.el=
+- [ ] Support opt-in planned and actual logs, batch weights, outside meals, daily and weekly views with design C fields.
+- [ ] Verify: Unknown nutrient stays unknown. Test private canaries through shared API, labels, recipe search and notifications; no automatic targets.
+
+** TODO A76 Review imported recipes and rotation
+:PROPERTIES:
+:CUSTOM_ID: A76
+:DEPENDS_ON: A75
+:END:
+Target: =household/lisp/arki-recipes.el=
+- [ ] Review website ingredients and video notes; normalize units explicitly. Prioritize suitable frozen stock with cross-week variety.
+- [ ] Verify: Ambiguous imports wait for review. Sunday dish does not repeat Monday. Manual recipes work without network.
+
+* Phase 8 — Shared life and administration (G, H)
+** TODO A80 Choose shared plans during review
+:PROPERTIES:
+:CUSTOM_ID: A80
+:DEPENDS_ON: A76
+:END:
+Target: =household/lisp/arki-together.el=
+- [ ] Shortlist three activities from local library, choose a concrete date, add booking steps, media status and shared goals.
+- [ ] Verify: Undecided date prompts review; chosen outing adjusts dinner without changing order. Optional sauna skips gym days and never becomes overdue.
+
+** TODO A81 Add dates and administrative reminders
+:PROPERTIES:
+:CUSTOM_ID: A81
+:DEPENDS_ON: A80
+:END:
+Target: =household/lisp/arki-dates.el=
+- [ ] Configure advance tiers, day-of notices, annual gift tasks, renewals and private reminders.
+- [ ] Verify: Change annual date and rerun; old notices removed, one gift task remains, private text absent from shared surfaces.
+
+** TODO A82 Connect errands, projects and travel
+:PROPERTIES:
+:CUSTOM_ID: A82
+:DEPENDS_ON: A81
+:END:
+Target: =household/lisp/arki-projects.el=
+- [ ] Show next actions by dependency, place and time. Compose packing, home care, away mode and return steps.
+- [ ] Verify: Reschedule trip, retain relevant checks, suspend irrelevant chores and restore routines once. No GPS needed.
+
+** TODO A83 Link references and expenses
+:PROPERTIES:
+:CUSTOM_ID: A83
+:DEPENDS_ON: A82
+:END:
+Target: =household/lisp/arki-reference.el=
+- [ ] Attach manuals, warranties and scans to assets. Track purchase wishlist, major expenses and monthly summaries without bank feeds.
+- [ ] Verify: Relocate an asset and restore PDF link. Grocery and activity expenses count once; no receipt contents in public notes.
+
+* Phase 9 — Conditional improvements (I, J)
+** TODO A90 Evaluate full-week proposals
+:PROPERTIES:
+:CUSTOM_ID: A90
+:DEPENDS_ON: A83
+:END:
+Target: =household/lisp/arki-plan.el=
+- [ ] Compare assisted scheduling with full drafts on recorded synthetic cases. Suggest duration changes from corrected clocks only.
+- [ ] Verify: Preserve approvals and manual edits, report infeasible constraints and demonstrate rollback. Defer absent benefit.
+
+** TODO A91 Measure optional optimizations
+:PROPERTIES:
+:CUSTOM_ID: A91
+:DEPENDS_ON: A83
+:END:
+Target: =household/docs/architecture.org=
+- [ ] Record timing baselines before SQLite, cooking optimization, QR labels or laptop power tuning. Split justified experiments into independent tasks.
+- [ ] Verify: For each adopted change document before/after, fallback and rollback; rebuild any index from Org and test host reachability after power changes.

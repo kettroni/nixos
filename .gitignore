@@ -7,3 +7,6 @@
 # Python bytecode caches.
 __pycache__/
 *.py[cod]
+
+# Local Org link only; keep private data outside the checkout.
+/household/private.org

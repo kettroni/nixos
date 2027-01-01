@@ -1,0 +1,389 @@
+#+title: Arki — household planning with Org Agenda
+#+startup: overview
+
+Implementation status and next action: [[file:roadmap.org][Arki implementation backlog]].
+
+* Scope and status
+Accepted design, not an installed service. The first useful milestone is a shared
+agenda on two computers and one Android phone, with quick capture, recurring
+responsibilities, shopping and a two-person workout prototype. Use fictional data
+until access, concurrent editing and recovery tests pass. No calendar or banking
+integrations. Offline editing and a second phone are not initial requirements.
+
+* Public configuration, private state
+- Treat this checkout as public even if its visibility changes. Commit generic
+  defaults, templates, schemas, tests and documentation only. Never copy real
+  schedules, identities, locations, journals, health data, receipts, credentials
+  or private fixtures into Git here, build inputs, logs or the Nix store.
+- Proposed paths: =modules/household/= for NixOS roles and services;
+  =home/emacs/household/= for Home Manager integration via =home/emacs/default.nix=;
+  =household/lisp/= for shared logic, =household/templates/= for defaults,
+  =household/tests/= for synthetic fixtures and =household/docs/= for design.
+  Use the =arki-= command prefix. Keep host files limited to roles and endpoints.
+- Load editable private Org preferences over declarative defaults at runtime.
+  Never overwrite overrides on rebuild. Keep one configurable persistent root
+  (candidate: =/var/lib/household=) outside the checkout with restricted access.
+  Separate shared records, private records, attachments and archive. Use stable
+  Org IDs across moves and renames. No authoritative database. Add a rebuildable
+  SQLite index only if measurements show a bottleneck.
+- Private onboarding: enter participants, visibility, calendar periods and
+  exceptions, travel times, routines, room ownership, training templates, food
+  preferences, storage locations and reminder policies locally. Keep a private
+  migration checklist; the repository alone must not reconstruct household data.
+- English interface, tasks, exercise names and chalkboard. Prefer Finnish food
+  names, ingredients, products and recipes; accept English recipes. Metric only,
+  EUR, 24-hour time, Monday weeks, Europe/Helsinki, DD.MM.YYYY display.
+
+* Deployment and consistency
+- Laptop: server and client. Desktop: client. Future home server: server only.
+  Run a dedicated headless Emacs service independent of login and interactive
+  Emacs, with automatic restart. Both interactive clients load the same logic.
+- One writable Org tree. Local access on host; prototype private remote file
+  access on desktop and server-mediated structured operations. No writable
+  replicas. Check revisions before saving; surface stale edits for resolution,
+  never silently overwrite. Serialize structured writes and deduplicate retries.
+  A sleeping or disconnected host means unavailable, not an empty agenda.
+- Start on LAN with access controls; never publish the API directly. Investigate
+  router reachability before choosing WireGuard for remote access. No existing
+  VPN assumed. Test lock-screen disclosure, search, widgets, captures and API
+  responses: shared clients must not receive private content, not merely hide it.
+- Prototype Mova with org-agenda-api. Verify form handling, state refresh,
+  reminders and behavior during disconnection; these are not assumed features.
+  Only if needed, add narrow self-hosted web forms using the same operations.
+- Snapshot privately before plan changes and periodically using local Git for
+  text. Copy state and attachments independently to desktop; test isolated restore.
+  Migration: stop writes, snapshot, transfer with permissions, enable new role,
+  redirect clients, verify IDs, attachments and captures before retiring old host.
+  Keep laptop low-power and suspend policy separate; test reachability first.
+
+* Agenda and scheduling contract
+** Views and capture
+Offer ordinary Org Agenda plus a dashboard reachable by named commands. Provide
+an introductory workflow before choosing personal keybindings. Views: today,
+tomorrow, week, planner, owners, shared time, errands, projects, chores, meals,
+shopping, training, inbox, important dates and a compact weekly chalkboard.
+Capture a title first; optionally assign owner, deadline, earliest start, place,
+effort, participants, dependencies and reminder policy. Support shopping items,
+appointments, repairs, recipes, activity ideas, sets, notes, journal and expenses.
+
+** Timed subheadings, not just checklists
+Show morning steps directly in chronological agenda order by default. Allow the
+same for selected grouped chores and routines. Example fictional 30-minute block:
+- 09:00–09:10 Prepare surfaces
+- 09:10–09:25 Clean surfaces
+- 09:25–09:30 Put supplies away
+The parent reserves 09:00–09:30 once, not 60 minutes including children. Show
+parent context on each row. Moving a block shifts relative steps; flag fixed
+conflicts and overruns. Preserve completed steps, allow individual or group
+completion, and keep untimed packing lists collapsible. Test both agenda and
+mobile rendering; use a summary fallback if the client cannot show children.
+
+** Weekly review and exceptions
+- Sunday: review missed work and upcoming two-week exceptions, semester changes,
+  anchored alternating events and irregular extensions. Reserve sleep, routines,
+  travel, meals and fixed events first. Track weekly working time separately from
+  breaks and permitted travel overlaps. Treat uncertain availability as tentative.
+- Suggest flexible placements using participants, resources, location, active
+  effort, elapsed duration and dependencies. Separate active work from automated
+  or passive time. Allow optional start/stop clocks, corrections and later
+  estimate suggestions. Protect shared time, personal blocks and open weekends.
+- Choose a specific date activity before approval. Show conflicts and busy weeks.
+  Approve suggestions individually before writing; full-week generation comes
+  later. Produce a chalkboard summary of shared plans, meals and key tasks.
+- Stable template and occurrence IDs prevent duplicates. Preserve manual edits,
+  history and existing orders. Moving or cancelling events updates linked prep
+  without losing valid completions. Distinguish previous evening, morning,
+  departure and in-event steps. Notify before travel, not just at event start.
+- Support fixed, completion-relative, frequency, window, conditional and seasonal
+  recurrence. Collapse missed routine instances; retain genuine deadlines.
+  Normal, busy, low-energy, away and holiday modes expire per person or household.
+  Never silently reassign work. Habits are suggestions, not streaks or arrears.
+  Keep flexible chores agenda-only and notifications restrained and configurable.
+
+* Domain workflows
+** Routines and chores
+Support full and early-work mornings, office variations, conditional evening
+packing, protected block-only routines and movable weekend placeholders. Reuse
+packing templates for office, gym, swimming, combined journeys and pickup.
+Avoid duplicating habits embedded in routines. Group by room and owner: primary,
+fixed, either, rotating or together. Combine light weekday upkeep, shared weekend
+cleaning and rotating deep cleans. Robot vacuum reminders only; count preparation
+and follow-up as effort. Washing and hanging generate one folding and put-away
+task for a different owner; no cycle timers. Include plant checks, sauna care,
+smoke alarm checks, seasonal clothing, windows, balcony and supplies. Show effort
+without automatic redistribution. Optional sauna counts as shared time, prefers
+non-gym days and never becomes overdue.
+
+** Meals, shopping and storage
+- Saturday inventory check, joint recipe selection and one primary online order;
+  following Friday pickup; Sunday batch preparation for the next seven days.
+  Keep overlapping plans distinct: draft, selected, ordered, collected, prepared,
+  active, archived. Handle meals away without rewriting placed orders.
+- Pantry breakfasts assembled in the morning. Rotate lunches and dinners using
+  freezer stock with at least one intervening day before repeats across weeks.
+  Support separate components, individual preferences, exclusions, trials,
+  reassignment of remaining containers and a recipe wishlist. Review URL imports.
+- Separate ingredients from store products. Consolidate compatible metric units,
+  subtract unreserved stock, account for incoming orders once, round to packages,
+  preserve manual items and include household supplies. Group by store, remember
+  brands and estimate cost. No automatic substitutes. Reconcile ordered, missing,
+  substituted and collected goods before updating stock. Receipt imports require
+  review and a manual fallback; no dependency on retailer APIs.
+- Track staples by availability, other goods approximately or by package, prepared
+  meals by batch, container and location. Record active cooking, equipment, storage
+  and reheating instructions. Compare estimated, ordered and actual costs, waste
+  and price history without an initial budget. Private opt-in personal nutrition
+  records support finished weights, planned vs actual intake, outside meals and
+  daily/weekly summaries. Missing values are unknown. Keep metrics out of shared
+  recipes, labels, suggestions, notifications and household views.
+
+** Exercise
+Shared visit, individual histories. Snapshot reusable A/B templates on session
+start. Advance on completion, not weekday; allow solo sessions and overrides.
+On one phone show previous results for each person and alternate after each set.
+Prefill the correct previous weight by person and variation. Record kg convention,
+reps, warm-up flag, sequence, timestamp and optional notes. Support switching,
+skipping, extra sets, corrections, substitutions and restart without losing sets.
+No rest timer or automatic progression. Show simple on-demand Org tables for
+history, records, estimated max, volume, frequency, duration and planned vs done.
+Swimming needs metres only; optional steps for recreation. Reserve door-to-door
+time, allow combined trips and flag overloaded weeks.
+
+** Shared life and administration
+Suggest three activities by time, cost, weather suitability, energy, preferences
+and recent use. Keep media lists, shared goals, travel templates and approximate
+costs. Shared goal sessions count as quality time; chores, gym and social visits
+do not by default. Track renewals, wishlist, major expenses, monthly review and
+expense summaries without bank integration. Support private medication reminders,
+tiered advance and day-of reminders for important dates, gift preparation,
+location-grouped errands, project dependencies and actionable next steps. Link
+assets to manuals, PDFs, receipts and warranties outside the checkout.
+
+* Detailed decisions A–K
+The preceding sections summarize the design. This section records behavior and
+tradeoffs; J is the delivery order, not a feature completion report. Defaults
+are editable; an explicit choice takes precedence over an earlier suggestion.
+** A. Hosting and access
+One administrator initially uses laptop, desktop and Android. A second mobile
+client is deferred until a demo and visibility review. Keep the laptop portable:
+normal interactive mode and an optional low-power connected profile. Investigate
+lid behavior, charge thresholds and reachability on actual hardware. Do not
+change suspend or charging automatically. Keep network identity configurable so
+replacing the server does not require changing templates or client workflows.
+** B. Planning a week
+*** Constraints and choices
+Protect sleep and routines, then fixed commitments, necessary activities and
+planned workouts. Prefer shared quality time before unrestricted individual
+time; leave gaps rather than filling them with optional work. Approved blocks
+stay protected. Use fixed times for large commitments, windows for small tasks
+and placeholders rather than strict starts on weekends. Flag dense weeks.
+Distinguish unavailable, uncertain, available and preferred windows. Free time
+is not an assignment policy. Allow overlap only where compatible (e.g. a call
+on public transport, not while driving). Model origin and destination so a
+combined trip need not return home. Allow seasonal travel preparation.
+
+Private work profiles need weekly paid hours, separate mandatory breaks, early
+starts, longer days to fund a short day, office visits, optional meetings,
+alternating events anchored to a date, and appointment travel. Credit actual
+work in transit only once. Support late starts after exceptional evenings.
+For term-based schedules use start/end dates, regular hours, seasonal hobbies,
+floating work extensions and exceptions announced in advance. Do not fabricate
+recurrences from an approximate monthly frequency. Flag unknown term boundaries.
+*** Review cycle
+1. Review unfinished tasks and actual durations. Keep, move, skip or drop by policy.
+2. Look ahead two weeks for exceptions; confirm travel and work-hour balance.
+3. Check orders and pickup, place chores and workouts, choose the date activity.
+4. Check shared and individual time, buffers, conflicts and dependencies.
+5. Approve proposals and transcribe a compact shared week: highlights, dinners,
+   selected chores and something to look forward to. Exclude private information.
+6. In short daily reviews confirm changes and tomorrow's preparation. Clocking
+   is optional: start, pause, resume, stop and correct. Ignore abandoned timers
+   when proposing estimates; require approval before changing defaults.
+** C. Food: from recipe to container
+*** Records and transitions
+- Ingredient: Finnish name, aliases, metric base unit, category and storage.
+  Product: store, identifier or barcode, brand, pack amount, price and date.
+  Keep recipe references independent of the product. Counts remain counts;
+  convert volume to mass only with an ingredient-specific factor.
+- Recipe: source, components, instructions, yield, active and elapsed time,
+  equipment, freezing, storage, reheating and preparation history. Support
+  manual entry, website imports and video notes; flag ambiguous units for review.
+- Discovery: inbox -> wishlist -> trial -> evaluation per person. Distinguish
+  exclusions, preferences and explicit exceptions. Offer favorites, modify and
+  retry, individual-only use or archive. If a trial fails for one participant,
+  offer a freezer alternative and reassign remaining stock without losing history.
+- Breakfast is assembled each morning from changing pantry preferences. Plan
+  seven days including packed lunches, dinners and optional snacks. Account for
+  meals away and early dinners before activities. Use older freezer batches as
+  ordinary choices. Avoid consecutive repeats even across week boundaries.
+*** Three plans coexist
+The active menu, collected or ordered batch and next draft have independent IDs.
+Saturday: inspect uncertain and low stock, choose recipes together, review totals
+and place one primary order manually. Allow secondary stores. Confirm the store
+permits booking the following Friday. Friday: pick up, compare receipt to order,
+record exceptions and put away. Sunday: cook, package, label, update storage and
+clean once. Minimize weekday cooking. If plans change after ordering, move a
+meal or retain ingredients; never rewrite a submitted order automatically.
+
+Example: 1200 g needed, 600 g on hand of which 200 g reserved elsewhere, no
+incoming stock: buy one 1 kg pack. Recomputing cannot erase manual items or
+reserve the same stock twice. Reimporting a receipt must not double inventory.
+Record batch ID, date, location including freezer basket, remaining containers,
+reheating notes and optional private weights. Do not count uncollected groceries
+as on hand. Measure available container space rather than assuming gross volume.
+*** Import and reports
+Prefer local matches, then reviewable receipt/order imports, product links or
+barcodes, optional OCR and manual fallback. Verify availability before choosing
+any API. Track package and unit prices, recipe and serving cost, spending by
+store/category/period and discarded food. Observe spending before setting limits.
+Private personal logs distinguish planned and actual meals, outside meals,
+finished batch and package weights. Support energy, protein, carbs, fat, fiber,
+sugar, sodium, saturated fat, micronutrients, water and caffeine where known.
+No automatic targets or exercise linkage. Keep shared food views metric-free
+with respect to nutrition, while retaining metric cooking quantities.
+** D. One phone, two lifters
+Use a shared visit with separate participant histories. Keep the ordered template
+and actual sets distinct. Snapshot planned sets and rep ranges on start. For
+A/B sequencing, A B A followed by B A B is a possible week pair. Missing B leaves
+B next. A solo completion must not advance an absent participant. Allow override
+when rejoining. Distinguish variation and per-dumbbell vs total weight.
+
+Prototype: display exercise, target and both previous results. Select lifter,
+prefill that person's prior weight, enter reps, save immediately and switch.
+Allow another starter, unequal sets, skipped warm-ups, changing person, correcting
+the last entry, substitutions, unplanned exercises and early finish. A retry must
+not switch twice. Resume the same exercise and person after interruption. Advance
+when both finish or explicitly skip. No menus per set, rest timer, RPE, equipment
+database or automatic weight increases. History first; reports only on request.
+Record exercise and visit durations separately. Support strength, bodyweight,
+walking, running, mobility, stretching, swimming distance and optional steps.
+** E. Home upkeep
+Maintain a switchable room library: entrance, open kitchen/dining/living areas,
+bedroom, office, bathroom/laundry, separate toilet, sauna, balcony and storage.
+Avoid duplicate cleaning for overlapping rooms. Suggested groups:
+- Daily/as needed: surfaces, sink, dishwasher, bins, supplies and clutter.
+- Weekly: floors, dust, bathroom fixtures, towels and workspace. Split robot
+  floor prep, unattended run and follow-up. No device integration.
+- Periodic: bedding with laundry handoff, drains, filters, appliance cleaning,
+  upholstery and storage. Check plants before watering. Seasonal entrance care,
+  clothing rotation, windows, balcony, sauna and safety checks.
+- Joint weekend cleaning: parallel assignments share a 30–45 minute reservation,
+  with effort per participant. Favor stable ownership, optional rotation and
+  temporary cover. Show workload, never redistribute solely by score. Either
+  means one completion; together requires common availability.
+** F. Routines, modes and reminders
+Morning steps: coffee, breakfast, dental care, face care, dress, bed, water,
+stretch and review. Add office shower; early variant moves remaining steps to
+an explicit break. Evening: tomorrow's agenda, clothes, conditional packing,
+shower, dental and skin care, phone away, reading. No separate grooming tracker.
+Keep block-only routines available. Weekend placeholders shift with wake time.
+Packing lists compose: office electronics, training kit, pool kit, ticket and
+pickup details. Deduplicate shared items. Retain checked items on a move.
+
+Offer programming, guitar and journaling as optional personal slots. Include
+reading, skincare, stretching, workspace reset and agenda review once only.
+Busy reduces optional work; low-energy preserves essentials; away suspends home
+work; holiday relaxes work assumptions. Expiry restores normal without backlog.
+Use optional daily summaries, meeting and appointment lead times, departure and
+packing prompts, pickup, ordering and review reminders. No repeated nagging.
+Test important reminders with the host asleep before relying on them.
+** G. Shared time
+Maintain local ideas for home entertainment, walks, outings, culture, travel,
+reading and sauna. Filter by participants, location, indoor/outdoor, duration,
+season, energy, cost, last use, preference and booking lead time. Shortlist three;
+allow manual choice, rotation or reshuffle. Decide Friday's plan during weekly
+review, not on the day. Create booking tasks and adjust dinner. Keep optional
+sauna off gym days where possible. Record approximate costs without hard limits.
+Media and places: wishlist, next, active, finished, favorite, archived; optional
+episode progress. Periodically discuss shared goals separately from admin.
+** H. Administration and capture
+- Important dates: informational, standard, important, major or custom. Example
+  advance offsets: none, 2 days, 14 and 3 days, or 30/14/3 days. Support day-of
+  reminders separately and link gift tasks to each annual occurrence once.
+- Track subscription and insurance renewals, wishlist, large purchases, household
+  summaries and monthly review. No bank feeds or general ledger. Distinguish
+  purchase documents attached to assets from grocery transactions.
+- Travel templates: overnight, weekend, domestic, international, visits, cabin
+  and business. Link bookings, packing, home and plant care, away mode and return.
+- Group errands by manual place labels, deadline and available time, not GPS.
+  Show only actionable project steps. Link manuals, scans, dimensions, procedures
+  and contacts to searchable records. Keep credentials elsewhere. OCR can wait.
+** I. Architecture choices and alternatives
+Use native Emacs editing plus server operations, not independently synced trees:
+a stale mobile state must not erase a desktop edit. Prove remote editing latency,
+locking and refresh before picking transport. Prefer directly managed private
+networking when feasible; reconsider coordination services only if needed.
+Org remains readable without Arki. Measure slow queries before caching; prove a
+cache rebuild reproduces results. Test Mova forms first, then server-side active
+session handling. A small web form is preferable to a client fork or separate
+application database if the workflow is still awkward.
+** J. Implementation roadmap and release checks
+Each phase uses fictional fixtures, review of changes and documentation updates.
+For configuration changes validate affected hosts before separate approval to
+activate. A prototype is not a production dependency until its checks pass.
+*** 0 — Specification
+Keep accepted decisions here. Private onboarding is separate and not yet done.
+*** 1 — First desktop workflow
+Wire shared modules and storage. Teach named commands: capture, open today,
+reschedule, complete, review week. Choose keybindings after trying them. Test
+both clients, plain Org fallback, stable links after rename and timed child rows.
+*** 2 — Prove mobile feasibility early
+Start isolated service, test LAN then private remote access. Edit the same task
+from desktop and phone; expect conflict handling. Add and check shopping items.
+Log alternating sets, undo a wrong participant and retry a dropped response.
+Record pass/fail for navigation, form defaults, refresh, notifications and privacy.
+*** 3 — Recovery before real data
+Simulate process failure during capture. Restore text, settings and attachments
+on an isolated replacement, verify counts, links and writes. Keep old state
+recoverable. Only then onboard real records.
+*** 4 — Calendar replacement
+Build availability, exceptions, routines, preparation and review before full
+schedule generation. Test a term change, alternating event, combined trip, short
+workday, cancelled activity, busy week and return from away mode. Run twice.
+*** 5 — Household upkeep
+Enable room groups, supplies, joint cleaning, handoffs and effort clocks. Check
+that doing a task for someone else does not change future ownership.
+*** 6 — Complete training workflow
+Implement templates and variation-specific history using the interface chosen in
+phase 2. Verify A/B after absence, unequal sets, solo sessions and swim-only visits.
+*** 7 — Food in useful increments
+Recipes/preferences -> menus -> shopping -> pantry -> prepared stock -> pickup
+reconciliation -> receipt/cost reports -> private nutrition -> URL import ->
+rotation suggestions. Test cross-week repeats, failed trials, changed dinners,
+partial collection and unknown values. Defer cooking optimization and QR labels.
+*** 8 — Shared life and administration
+Deliver date selection, media and goals, important dates, projects, trips,
+renewals and reference attachments. Test a rescheduled trip and annual reminder.
+*** 9 — Evidence-led extensions
+Only after use: complete proposed weeks with approval, improved duration estimates,
+cooking order, indexes, specialist forms, labels and laptop power profiles.
+Document measured benefit and rollback for each. Do not assume offline support.
+** K. Outstanding private inputs and technical decisions
+Do not infer missing values. Privately confirm calendar anchors, commute routes,
+personal time goals, reminder tiers, routine lengths, preferred gym windows,
+exercise lists and loads, room assignments, meal preferences, store pickup lead
+time, container capacity and actual contact dates. Resolve storage permissions,
+remote transport, VPN reachability, API authentication, notification delivery,
+backup destination and keyboard shortcuts during their respective prototypes.
+
+* Delivery gates (planned, not passed)
+0. Documentation only. Keep real onboarding values private.
+1. Shared Org foundation: capture, edit, complete and recur on both computers;
+   verify timed child rows and unchanged state after rebuild without mobile API.
+2. Server/mobile prototype: shop from Android and alternate two people's sets;
+   test stale edits, retry, restart, private data isolation and remote connectivity.
+3. Recovery: restore a snapshot plus attachments on an isolated host and verify
+   links and editing before relying on real data.
+4. Planning: rerun a week twice, move and cancel activities, verify no duplicates,
+   preserved manual edits, correct travel reminders and a usable chalkboard.
+5. Chores: verify ownership handoff once, no backlog after absence, passive effort
+   excluded and shared cleaning charged once per participant.
+6. Training: finish alternating sessions, skip a day and correct a misassigned set;
+   verify independent histories and unchanged historical templates.
+7. Food: run overlapping orders through pickup and batch preparation, reconcile
+   substitutions and a changed dinner without double-counting stock.
+8. Activities and administration: verify tiered reminders, travel packs, next
+   actions, expense summaries and document retrieval.
+9. Optimize only after use: full-week proposals, cooking sequences, optional
+   indexes, specialized mobile forms and laptop power tuning. Review changes and
+   validate NixOS before any separately authorized activation.
