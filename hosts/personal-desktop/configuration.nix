@@ -6,6 +6,20 @@
     ./hardware-configuration.nix
   ];
 
+  # Equal mkForce priority merges these mountpoints with installer-storage's root and /boot entries.
+  fileSystems = lib.mkForce {
+    "/mnt/ssd" = {
+      device = "/dev/disk/by-id/ata-Samsung_SSD_850_EVO_250GB_S2R6NXAH235790E-part1";
+      fsType = "ext4";
+      options = [ "nofail" "x-systemd.device-timeout=10s" ];
+    };
+    "/mnt/hdd" = {
+      device = "/dev/disk/by-id/ata-ST1000DM003-1SB10C_Z9A17EWH-part1";
+      fsType = "ext4";
+      options = [ "nofail" "x-systemd.device-timeout=10s" ];
+    };
+  };
+
   # Only allow the NVIDIA driver, its settings utility, Steam, and Discord to be unfree.
   nixpkgs.config.allowUnfreePredicate = pkg:
     builtins.elem (lib.getName pkg) [ "nvidia-x11" "nvidia-settings" "steam" "steam-unwrapped" "steam-run" "discord" ];
