@@ -1,5 +1,6 @@
-{ pkgs, inputs, ... }: let
+{ pkgs, inputs, lib, osConfig, ... }: let
   cfg-path = ".config/emacs/";
+  elisp-string = value: if value == null then "nil" else builtins.toJSON value;
 in {
 
   nixpkgs.overlays = [ (import inputs.emacs-overlay) ];
@@ -11,6 +12,7 @@ in {
       defaultInitFile = true;
       alwaysEnsure = true;
       package = pkgs.emacs-git;
+      extraEmacsPackages = ep: [ ep.elisp-dev-mcp ep.mcp-server-lib ];
       override = self: super: {
         # Update the ECA client without updating Emacs or the overlay lock.
         eca = super.eca.overrideAttrs (_: {
@@ -33,6 +35,9 @@ in {
     "${cfg-path}init.el" = {
       source = ./init.el;
     };
+    "${cfg-path}elisp-snapshot.el" = {
+      source = ../../tools/elisp-mcp/snapshot.el;
+    };
     "${cfg-path}elisp" = {
       source = ./elisp;
       recursive = true;
@@ -41,5 +46,17 @@ in {
       source = ./themes;
       recursive = true;
     };
+  } // lib.optionalAttrs osConfig.household.client.enable {
+    "${cfg-path}arki" = {
+      source = ../../household/lisp;
+      recursive = true;
+    };
+    "${cfg-path}arki-config.el".text = ''
+      (setq arki-root ${elisp-string osConfig.household.stateRoot}
+            arki-endpoint ${elisp-string osConfig.household.endpoint}
+            arki-default-owner ${elisp-string osConfig.household.defaultOwner})
+      (add-to-list 'load-path (expand-file-name "arki" user-emacs-directory))
+      (require 'arki-agenda)
+    '';
   };
 }

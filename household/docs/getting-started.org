@@ -1,0 +1,91 @@
+#+title: Arki getting started
+
+* Try it on both hosts
+
+From the repository root, run this demo in a subshell on each host. It uses
+only a disposable copy of the template; do not put private data in it. The
+graphical Emacs window opens directly to today's agenda with a demo item
+rescheduled to 09:00. The Arki agenda has a local command mode with Meow off;
+its navigation/display commands are read-only. In the Arki agenda only, =j=,
+the down arrow, and =C-n= move to the next item; =k=, the up arrow, and =C-p=
+move to the previous item. =RET= explicitly visits the selected item's source,
+and =q= quits the agenda. Agenda commands are =d= to complete, =s= to schedule,
+=a= to assign, and =c= to capture. =e= prompts for =OWNER=, =PARTICIPANTS=,
+=EFFORT=, and =LOCATION=; leave a field blank to remove its value, and press
+=C-g= to cancel. Use =t= for today, =w= for the week, =i= for the inbox TODO
+list, and =r= or =g= to refresh; refresh keeps the selected task if it remains
+visible. Use =?= for help. These keys describe the Arki agenda
+only; they do not change standalone =arki-inbox= or ordinary Org keys.
+
+#+begin_src sh
+(
+  set -e
+  demo=$(mktemp -d)
+  trap 'rm -rf "$demo"' EXIT
+  cp household/templates/block.org "$demo/tasks.org"
+  export ARKI_DEMO="$demo"
+  emacs -T 'Arki native demo' -L household/lisp -l arki-agenda \
+    --eval '(setq arki-root (getenv "ARKI_DEMO"))' "$demo/tasks.org" \
+    --eval '(goto-char (point-min))' \
+    --eval '(arki-reschedule (format-time-string "%Y-%m-%d 09:00"))' \
+    --eval '(arki-today)'
+)
+#+end_src
+
+The demo directory is ephemeral: quitting Emacs exits the subshell and deletes
+it. Save any manual changes before running Arki commands. Use =-Q= only for
+batch tests.
+
+* First trial
+
+- Run =M-x arki-dashboard=.
+- Run =M-x arki-capture=, enter a title, then press =RET= for the default inbox
+  destination. Alternatively choose =calendar=, =tasks=, =appointments=, or
+  =shopping=. Press =C-g= before submitting to cancel.
+- Run =M-x arki-inbox=, then =M-x arki-assign= to assign an inbox item.
+- Run =M-x arki-reschedule= and enter a date and time.
+- Run =M-x arki-today= and =M-x arki-week=. Review the inbox, then the week
+  beginning Monday. Press =RET= on an entry to visit its source heading.
+- In a group, use the prefix =C-u= with =M-x arki-complete= to complete the
+  group.
+
+In the block demo, complete the first child entry (not its parent). Then
+reschedule the parent earlier to 08:00. Verify that the completed child stays
+done at 09:00 and the other entries move to 08:10 and 08:25.
+
+* Manual Org edits and links
+
+Save manual changes before invoking commands. On a manual heading, you can use
+Org's =org-deadline=, set the =EFFORT= property with =org-set-property=, and
+create an ID with =org-id-get-create=. Then try =M-x arki-validate=,
+=M-x arki-copy-link=, and =M-x arki-open-id=.
+
+Native Org date arithmetic such as =+1d= applies to a single task only.
+
+* Private preferences
+
+Keep personal preferences in the private =preferences.org=, not in the demo.
+For example, a heading can have a =DEFAULT_OWNER= property drawer:
+
+#+begin_src org
+:PROPERTIES:
+:DEFAULT_OWNER: Alex
+:END:
+#+end_src
+
+After changing preferences, run =M-x arki-reload-preferences=.
+
+* Recovery and safe use
+
+Avoid concurrent editing. If changes become stale, undo and save your changes,
+or reconcile the stale changes manually and restore from your own backup;
+Arki makes no automatic backup. Do not rely on the disposable demo for recovery.
+
+* Approved rebuild gate
+
+Before an approved rebuild, prepare a disposable fixture in a separate
+private temporary directory (not the demo directory) and record its checksums.
+After the rebuild, verify that the checksums are unchanged. Do not use private
+working data as the fixture. This guide gives no activation steps.
+
+Arki has no daemon role and does not automatically run as root.

@@ -1,0 +1,21 @@
+#+title: ECA Emacs Lisp MCP
+
+* Overview
+
+The shared =home/eca.nix= configuration installs the =eca-elisp-mcp= launcher on both hosts. ECA starts it automatically as an MCP server over stdio; it does not open network ports. The server provides the five lookup tools built into =elisp-dev-mcp=, plus =elisp-check-parens= and =elisp-editor-snapshot=. There is no eval tool.
+
+* Isolation and trust boundaries
+
+The launcher uses a temporary =HOME= for the server process and removes that temporary directory when the process exits. This is isolation of home-directory state, not a sandbox: it does not make arbitrary code execution safe. Parentheses checking only parses/checks supplied text and does not evaluate it.
+
+Compilation and ERT are not MCP tools. Run them separately as trusted local commands against code you intend to execute; do not pass arbitrary MCP input to compilation or ERT.
+
+* Optional editor snapshot
+
+Snapshot sharing is opt-in. In Emacs, run =M-x eca-elisp-snapshot= to write a snapshot of editor mode/state, active-map labels, and the configured key labels and their command names. It does not export buffer contents. The MCP tool =elisp-editor-snapshot= reads this file only when it is present, valid, and no older than 300 seconds.
+
+The file is =$XDG_RUNTIME_DIR/eca-elisp-snapshot.json=. It is not automatically deleted after becoming stale. Delete it to revoke snapshot access; you can also simply refrain from running the command to keep sharing disabled. The runtime directory must be an existing directory owned by you with mode 0700, and the snapshot is written with mode 0600.
+
+* Activation and verification
+
+After approved activation, restart ECA and run =/doctor= to verify that the MCP server is available. The =mechanical-worker= uses the same configured tools, subject to the applicable tool approvals; this does not grant extra permissions or bypass approvals.

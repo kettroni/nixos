@@ -1,0 +1,22 @@
+* TODO Surface care
+:PROPERTIES:
+:EFFORT: 0:30
+:SOURCE_TEMPLATE: surface-care-v1
+:END:
+** TODO Prepare surfaces
+:PROPERTIES:
+:OFFSET_MIN: 0
+:EFFORT: 0:10
+:END:
+** TODO Clean surfaces
+:PROPERTIES:
+:OFFSET_MIN: 10
+:EFFORT: 0:15
+:END:
+** TODO Put supplies away
+:PROPERTIES:
+:OFFSET_MIN: 25
+:EFFORT: 0:05
+:END:
+** Checklist
+- [ ] Confirm surfaces are clear

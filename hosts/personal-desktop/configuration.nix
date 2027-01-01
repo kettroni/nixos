@@ -6,6 +6,8 @@
     ./hardware-configuration.nix
   ];
 
+  household.client.enable = true;
+
   # Equal mkForce priority merges these mountpoints with installer-storage's root and /boot entries.
   fileSystems = lib.mkForce {
     "/mnt/ssd" = {

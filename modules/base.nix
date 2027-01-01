@@ -1,7 +1,10 @@
 { lib, pkgs, inputs, ... }:
 
 {
-  imports = [ ./homerow-modifiers.nix ];
+  imports = [
+    ./homerow-modifiers.nix
+    ./household
+  ];
 
   nix.package = pkgs.nixVersions.latest;
   nix.settings.experimental-features = [ "nix-command" "flakes" ];

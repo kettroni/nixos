@@ -6,6 +6,11 @@
     ./hardware-configuration.nix
   ];
 
+  household = {
+    client.enable = true;
+    server.enable = true;
+  };
+
   console.useXkbConfig = true;
 
   services = {

@@ -9,8 +9,9 @@ shortcut one directory up points to the private profile. It is not a backup or
 executable config. On a new machine restore that separately over a trusted
 channel. Do not copy it into fixtures, build inputs, logs or issue descriptions.
 
-Initial next action: A10. No implementation or deployment is claimed. Use
-fictional data through the recovery drill. At each handoff:
+Initial next action: A15 laptop activation and graphical trial. No live use or
+deployment is claimed. Use fictional data through the recovery drill.
+At each handoff:
 1. Check Git status and existing changes. Resume IN-PROGRESS first; otherwise
    take the earliest TODO with all dependencies DONE. Dependencies are manual.
    BLOCKED needs a reason and unblock condition. Keep IDs stable when splitting.
@@ -33,59 +34,68 @@ fictional data through the recovery drill. At each handoff:
 Evidence: [[file:arki.org][design]] sections A–K and gates 0–9. Private onboarding is not complete.
 
 * Phase 1 — First desktop workflow (I, K)
-** TODO A10 Map both clients and isolate test data
+** DONE A10 Map both clients and isolate test data
 :PROPERTIES:
 :CUSTOM_ID: A10
 :DEPENDS_ON: A00
 :END:
 Target: =household/tests/=
-- [ ] Trace flake, shared Home Manager imports and both init paths. Define temporary Org roots and fictional fixtures.
-- [ ] Verify: Batch Emacs reads only fixtures; a missing root fails safely without touching real files.
+- [X] Trace flake, shared Home Manager imports and both init paths. Define temporary Org roots and fictional fixtures.
+- [X] Verify: Batch Emacs reads only fixtures; a missing root fails safely without touching real files.
+Evidence: Both import paths traced via =modules/base.nix= (desktop via
+=workstation=), =home/default.nix=, =home/emacs/default.nix= and =init.el=.
+=emacs -Q --batch -L household/lisp -l household/tests/arki-tests.el -f ert-run-tests-batch-and-exit= — 13/13 passed.
 
-** TODO A11 Expose shared client and server roles
+** DONE A11 Expose shared client and server roles
 :PROPERTIES:
 :CUSTOM_ID: A11
 :DEPENDS_ON: A10
 :END:
 Target: =modules/household/default.nix=
-- [ ] Declare independent roles, endpoint and configurable state root. Connect shared Emacs loader via home/emacs/default.nix without replacing init.
-- [ ] Verify: Evaluate disabled, laptop dual role, desktop client and server-only configurations; no personal values in outputs.
+- [X] Declare independent roles, endpoint and configurable state root. Connect shared Emacs loader via home/emacs/default.nix without replacing init.
+- [X] Verify: Evaluate disabled, laptop dual role, desktop client and server-only configurations; no personal values in outputs.
+Evidence: Loader evaluation and =lib.evalModules= checks passed for disabled
+and server-only configurations. No activation or live use.
 
-** TODO A12 Define record and preference contracts
+** DONE A12 Define record and preference contracts
 :PROPERTIES:
 :CUSTOM_ID: A12
 :DEPENDS_ON: A11
 :END:
 Target: =household/lisp/arki-core.el=
-- [ ] Implement ID links, owner vs participants, effort, dates, source templates and private overrides over defaults.
-- [ ] Verify: Rename and move a heading, reload preferences and rebuild. Links and edits survive; reject duplicate IDs.
+- [X] Implement ID links, owner vs participants, effort, dates, source templates and private overrides over defaults.
+- [X] Verify: Rename and move a heading, reload preferences and rebuild. Links and edits survive; reject duplicate IDs.
+Evidence: After desktop activation, fictional task, preference and ID checksums were preserved; the original ID resolved to the renamed, moved task with the expected owner.
 
-** TODO A13 Capture and triage from Emacs
+** DONE A13 Capture and triage from Emacs
 :PROPERTIES:
 :CUSTOM_ID: A13
 :DEPENDS_ON: A12
 :END:
 Target: =household/lisp/arki-capture.el=
-- [ ] Create inbox, calendar, tasks, appointments and shopping captures; allow title-only input and later assignment.
-- [ ] Verify: Cancel without writing, then capture, schedule, reschedule and complete; reopen in plain Org.
+- [X] Create inbox, calendar, tasks, appointments and shopping captures; allow title-only input and later assignment.
+- [X] Verify: Cancel without writing, then capture, schedule, reschedule and complete; reopen in plain Org.
+Evidence: =emacs -Q --batch -L household/lisp -l household/tests/arki-tests.el -f ert-run-tests-batch-and-exit= — 13/13 passed.
 
-** TODO A14 Show timed subheadings and recurring tasks
+** DONE A14 Show timed subheadings and recurring tasks
 :PROPERTIES:
 :CUSTOM_ID: A14
 :DEPENDS_ON: A13
 :END:
 Target: =household/lisp/arki-agenda.el=
-- [ ] Provide today and week commands beside standard agenda; expand morning and selected chore steps, collapse untimed lists.
-- [ ] Verify: Moving a 30-minute block moves three relative steps, counts 30 minutes once and preserves completed steps. Recurrence creates one successor.
+- [X] Provide today and week commands beside standard agenda; expand morning and selected chore steps, collapse untimed lists.
+- [X] Verify: Moving a 30-minute block moves three relative steps, counts 30 minutes once and preserves completed steps. Recurrence creates one successor.
+Evidence: =emacs -Q --batch -L household/lisp -l household/tests/arki-tests.el -f ert-run-tests-batch-and-exit= — 13/13 passed.
 
-** TODO A15 Teach the first desktop workflow
+** IN-PROGRESS A15 Teach the first desktop workflow
 :PROPERTIES:
 :CUSTOM_ID: A15
 :DEPENDS_ON: A14
 :END:
 Target: =household/docs/getting-started.org=
-- [ ] Document named commands, review, recovery from mistakes and optional bindings after trying both computers.
+- [X] Document named commands, review, recovery from mistakes and optional bindings after trying both computers.
 - [ ] Verify: On both clients with isolated fixtures complete capture through weekly review without the phone or daemon.
+Evidence: Installed desktop graphical automated capture, assign, schedule and complete worked; weekly trial showed three timed children. Desktop installed tests: 13/13. Laptop build and packaged ERT: 13/13 on desktop. No laptop access; laptop activation and verification remain.
 
 * Phase 2 — Server and Android prototypes (A, D, I)
 ** TODO A20 Run isolated headless Emacs

@@ -1,5 +1,14 @@
 ;; -*- lexical-binding: t; -*-
 
+;; Load generated household client configuration when present.
+(let ((arki-config (expand-file-name "arki-config.el" user-emacs-directory)))
+  (when (file-readable-p arki-config)
+    (load arki-config nil t)))
+
+(autoload 'eca-elisp-snapshot
+  (expand-file-name "elisp-snapshot.el" user-emacs-directory)
+  nil t)
+
 ;; TODO: move hard-coded things here
 ;; variables to set
 (setq my-lisp-load-path "~/.config/emacs/elisp/")

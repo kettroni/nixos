@@ -324,8 +324,16 @@ activate. A prototype is not a production dependency until its checks pass.
 *** 0 — Specification
 Keep accepted decisions here. Private onboarding is separate and not yet done.
 *** 1 — First desktop workflow
-Wire shared modules and storage. Teach named commands: capture, open today,
-reschedule, complete, review week. Choose keybindings after trying them. Test
+Use a flat set of non-symlink root =*.org= files, excluding =preferences.org=.
+Read native Org =TODO=, =SCHEDULED=, =DEADLINE=, =EFFORT=, =H:MM=, =OWNER=,
+=PARTICIPANTS=, =SOURCE_TEMPLATE=, =ID= and =OFFSET_MIN= properties on direct
+children. Represent explicitly fixed times with =FIXED=. Native repeaters advance
+the same ID; do not clone history. At runtime, a configured =DEFAULT_OWNER=
+preference overrides the public =defaultOwner= default. Roles are declarative
+only: this phase creates no server or storage. See the [[file:getting-started.org][getting started guide]].
+Declare client/server roles without creating a server or storage. Teach named
+commands: capture, open today, reschedule, complete, review week. Choose
+keybindings after trying them. Test
 both clients, plain Org fallback, stable links after rename and timed child rows.
 *** 2 — Prove mobile feasibility early
 Start isolated service, test LAN then private remote access. Edit the same task
