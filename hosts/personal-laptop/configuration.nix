@@ -11,6 +11,11 @@
     server.enable = true;
   };
 
+  # SSH authorized key sourced from personal-desktop.
+  users.users.kettroni.openssh.authorizedKeys.keys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKrlZY0sABnWWqM3CXFCDhLFIudLSjGUYGEmefCJmLAs"
+  ];
+
   console.useXkbConfig = true;
 
   services = {
