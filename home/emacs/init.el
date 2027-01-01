@@ -66,8 +66,8 @@
 
 ;; yasnippet
 (use-package yasnippet
-  :init
-  (add-hook 'prog-mode-hook #'yas-minor-mode)
+  :hook (prog-mode . yas-minor-mode)
+  :defer t
   :config
   (yas-reload-all))
 
@@ -100,6 +100,9 @@
 ;; amx
 (use-package amx
   :config (amx-mode 1))
+
+;; Load before Smartparens advice.
+(require 'hippie-exp)
 
 ;; smartparens
 (use-package smartparens

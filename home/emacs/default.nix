@@ -9,7 +9,7 @@ in {
     pkgs.nerd-fonts.symbols-only
     (pkgs.emacsWithPackagesFromUsePackage {
       config = ./init.el;
-      defaultInitFile = true;
+      defaultInitFile = false;
       alwaysEnsure = true;
       package = pkgs.emacs-git;
       extraEmacsPackages = ep: [ ep.elisp-dev-mcp ep.mcp-server-lib ];
@@ -52,6 +52,7 @@ in {
       recursive = true;
     };
     "${cfg-path}arki-config.el".text = ''
+      ;;; arki-config.el --- Generated Arki settings -*- lexical-binding: t; -*-
       (setq arki-root ${elisp-string osConfig.household.stateRoot}
             arki-endpoint ${elisp-string osConfig.household.endpoint}
             arki-default-owner ${elisp-string osConfig.household.defaultOwner})
