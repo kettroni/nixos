@@ -9,8 +9,8 @@ shortcut one directory up points to the private profile. It is not a backup or
 executable config. On a new machine restore that separately over a trusted
 channel. Do not copy it into fixtures, build inputs, logs or issue descriptions.
 
-Initial next action: A22 test LAN access and privacy boundaries.
-No permanent deployment, live task tree or automatic agenda wiring is claimed.
+Next: A22 isolated Android trial per arki.org. A21 service active on laptop;
+desktop not switched. No live onboarding or automatic agenda wiring.
 Use fictional data through the recovery drill.
 At each handoff:
 1. Check Git status and existing changes. Resume IN-PROGRESS first; otherwise
@@ -122,7 +122,7 @@ Target: =household/lisp/arki-store.el=
 Evidence: 20/20 ERT tests passed on desktop and pinned Emacs 30.2; both host builds and the NixOS VM passed. On the actual laptop, the same daemon code ran in an isolated temporary user service over SSH with a protected real Org copy: competing saves produced one commit and one conflict; lost reply plus restart retried the exact request once; differing request-ID reuse was rejected; manual Emacs merge/reopen succeeded; offline access raised user-error rather than appearing empty; original byte equality and temporary cleanup were verified. Production privilege boundary tested in VM. No permanent deployment, live task tree or automatic agenda wiring.
 Batch suites command: =emacs -Q --batch -L household/lisp -l household/tests/arki-tests.el -l household/tests/store-tests.el -f ert-run-tests-batch-and-exit=
 
-** TODO A22 Test LAN access and privacy boundaries
+** IN-PROGRESS A22 Test LAN access and privacy boundaries
 :PROPERTIES:
 :CUSTOM_ID: A22
 :DEPENDS_ON: A21
@@ -130,6 +130,24 @@ Batch suites command: =emacs -Q --batch -L household/lisp -l household/tests/ark
 Target: =modules/household/networking.nix=
 - [ ] Authenticate Android, restrict binding and firewall, separate shared and private data at source.
 - [ ] Verify: Reject unauthorized access. Search, widgets, captures, summaries and raw responses exclude private canaries. No public listener.
+
+Passed: 23/23 on desktop and server Emacs with =emacs -Q --batch -L household/lisp -l household/tests/arki-tests.el -l household/tests/store-tests.el -l household/tests/mobile-tests.el -f ert-run-tests-batch-and-exit=.
+=nix build --no-link path:.#checks.x86_64-linux.arki-server= passed including
+loopback, bearer rejection, capture retry, canaries and direct mobile socket
+raw-read denial. Both host toplevels built; mobile evaluated false on each.
+The VM now runs the HTTP checks over pinned SSH with an ephemeral key.
+Command execution, reverse forwarding and forwarding to SSH failed as required.
+Token rotation rejected the old bearer and accepted the replacement. After
+key removal and tunnel closure, reconnect failed. Both hosts rebuilt unchanged.
+Termux on the real phone reached laptop SSH over Wi-Fi and the user confirmed
+the host fingerprint. Phone authentication, UI and LAN isolation remain untested.
+Built .#arki-trial (temporary laptop target): use sudo nixos-rebuild test --flake .#arki-trial
+from the laptop checkout, not switch. This temporarily redirects the same daemon
+to /var/lib/household-a22-trial; pause normal Arki clients. Gateway waits for
+both runtime files; start manually after provisioning. Reboot to restore the
+normal boot configuration and clear runtime credentials; trial files persist.
+Not deployed. Next: provision isolated tunnel identity and run the real phone
+checks in arki.org before closing A22. Mova workflow proof remains A23.
 
 ** TODO A23 Prove Mova capture and shopping
 :PROPERTIES:

@@ -347,20 +347,49 @@ while preserving state.
 A21: Never give clients direct access to the state path or privileged
 editor-control socket. A trusted local clientUsers group accesses the daemon only
 through the Unix socket at =/run/arki-client/rpc=, using the =arki-rpc= wrapper;
-there is no HTTP interface. Locally, set =arki-endpoint= to nil. Remotely, set it
+A21 itself has no HTTP interface. Locally, set =arki-endpoint= to nil. Remotely, set it
 to a verified SSH alias configured privately; never publish host addresses or
 identifiers. =arki-remote-open= (=C-x C-s=) retries a retained pending request
 with an identical payload. On conflict, compare revisions/content, manually
 merge with =arki-remote-reconcile=, then save. Do not automatically integrate
 shared agendas.
 
-The shared-file allowlist is exactly the five kinds: agenda, shopping, training,
-recipes and household. Exclude profile and preferences; put no private content
+The shared-file allowlist is =inbox.org=, =tasks.org=, =calendar.org=,
+=appointments.org= and =shopping.org=. Exclude profile and preferences; put no private content
 in shared files. One daemon serializes read, put and append operations. Use
 UTF-8 newline-delimited JSON, with a 4 MiB request limit. Revisions are SHA256
 of content, or =missing=. Bind each request ID to its payload fingerprint. Use
 snapshot and pending-rename recovery in =.arki-ledger=. No raw concurrent writers;
 there is no ledger garbage collection or independent backup yet.
+
+A22 Android trial (fictional data only; not a Mova compatibility claim):
+1. Use an isolated test server. Enable =household.mobile.enable= only there.
+   Supply a fresh random 32-byte token encoded as unpadded base64url in
+   root-only =/run/secrets/arki-mobile= before startup. Transfer securely to
+   protected device storage. Never put secrets in Nix, shell arguments or logs.
+   On the isolated host with OpenSSH already enabled, also enable
+   =household.mobile.tunnel.enable=. Install only the new phone public key
+   in =/run/arki-keys/phone= (root-owned 0644, root-owned directory 0755).
+   This runtime file disappears on reboot. Connect as =arki-tunnel= with no
+   command or session, forwarding phone 127.0.0.1:18765 to server 127.0.0.1:8765.
+   Removing the key blocks new logins but does not close existing tunnels.
+2. Pin the SSH host key independently. Use a new phone key and a dedicated
+   tunnel-only account without shell, sessions, agent, remote forwarding or Arki
+   groups. Allow only local forwarding to 127.0.0.1:8765. Bind the phone
+   end to loopback only. Confirm LAN access to the gateway fails, and that
+   other forwarding destinations and shell access fail. Open no firewall port.
+3. POST JSON to =/v1/mobile= through the tunnel with Content-Type application/json
+   and Authorization Bearer token. Missing/wrong credentials must give 401.
+   Seed fictional canaries in notes, raw titles, tagged entries and other files.
+   Only untagged top-level TODO/DONE entries in inbox.org and shopping.org with
+   explicit ARKI_SHARED_TITLE publish their label and state. Labels are public
+   to the phone: never enter private details there. Test list, search (query),
+   summary and widget. Retry capture (title and same 32 lowercase hex id) twice;
+   expect one inbox item. Confirm raw read is denied. Inspect raw replies, actual
+   UI, widget, lock screen and logs for leaks; an unavailable surface is untested.
+4. Close the tunnel, revoke its key, terminate existing sessions, replace the
+   token and restart arki-mobile. Confirm old credentials fail. Disable the
+   gateway and verify no listener remains. Record results without identifiers.
 
 Start isolated service, test LAN then private remote access. Edit the same task
 from desktop and phone; expect conflict handling. Add and check shopping items.

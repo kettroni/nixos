@@ -1,7 +1,7 @@
 { lib, ... }:
 
 {
-  imports = [ ./server.nix ];
+  imports = [ ./server.nix ./networking.nix ];
 
   options.household = {
     client.enable = lib.mkOption {

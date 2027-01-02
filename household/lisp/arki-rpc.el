@@ -29,8 +29,8 @@
     (process-put client 'arki-rpc-timeout
                  (run-at-time 15 nil #'arki-rpc--timeout-client client))))
 
-(defun arki-rpc--client-filter (process chunk)
-  "Accumulate binary CHUNK for PROCESS and handle one newline JSON request."
+(defun arki-rpc--client-filter (handler process chunk)
+  "Accumulate binary CHUNK for PROCESS and pass one newline JSON request to HANDLER."
   (unless (process-get process 'arki-rpc-handled)
     (let ((input (concat (or (process-get process 'arki-rpc-input) "") chunk)))
       (process-put process 'arki-rpc-input input)
@@ -56,7 +56,7 @@
                        (let* ((text (decode-coding-string
                                      (substring input 0 newline) 'utf-8 t))
                               (request (json-parse-string text :object-type 'alist)))
-                         (arki-store-request request))
+                         (funcall handler request))
                      (error (arki-rpc--invalid-response))
                      (quit (arki-rpc--invalid-response)))))
               (condition-case nil
@@ -79,8 +79,9 @@
     (file-error nil)
     (error nil)))
 
-(defun arki-rpc-start (path)
-  "Start an Arki local JSON RPC server at PATH."
+(defun arki-rpc-start (path &optional handler)
+  "Start an Arki local JSON RPC server at PATH using HANDLER.
+HANDLER defaults to `arki-store-request'."
   (when (or (file-symlink-p path)
             (and (file-exists-p path) (file-regular-p path)))
     (error "Refusing non-socket RPC path"))
@@ -92,7 +93,8 @@
                  :name "arki-rpc-server" :family 'local :server t
                  :service path :coding 'binary :noquery t
                  :log #'arki-rpc--client-log
-                 :filter #'arki-rpc--client-filter)))
+                 :filter (apply-partially #'arki-rpc--client-filter
+                                          (or handler #'arki-store-request)))))
     (set-file-modes path #o660)
     server))
 

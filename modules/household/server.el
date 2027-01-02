@@ -22,4 +22,8 @@
     (user-error "ARKI_SOCKET must name the Arki RPC socket"))
   (arki-rpc-start socket))
 
+(when-let ((socket (getenv "ARKI_MOBILE_SOCKET")))
+  (require 'arki-mobile)
+  (arki-rpc-start socket #'arki-mobile-request))
+
 (provide 'arki-server)

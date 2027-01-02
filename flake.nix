@@ -93,7 +93,22 @@
         modules = [ ./installer/minimal-iso.nix ];
       };
     in {
-      nixosConfigurations = hostConfigurations;
+      nixosConfigurations = hostConfigurations // {
+        # Temporary test activation only; never use the normal household tree.
+        arki-trial = hostConfigurations.personal-laptop.extendModules {
+          modules = [ ({ lib, ... }: {
+            networking.hostName = lib.mkForce "personal-laptop";
+            household.stateRoot = "/var/lib/household-a22-trial";
+            household.mobile.enable = true;
+            household.mobile.tunnel.enable = true;
+            systemd.services.arki.serviceConfig.InaccessiblePaths = lib.mkAfter [ "-/var/lib/household" ];
+            systemd.services.arki-mobile.unitConfig.ConditionPathExists = [
+              "/run/secrets/arki-mobile"
+              "/run/arki-keys/phone"
+            ];
+          }) ];
+        };
+      };
 
       packages.${system} = {
         nixos-config-mcp = nixosConfigMcp;
