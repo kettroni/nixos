@@ -1,6 +1,8 @@
 { lib, ... }:
 
 {
+  imports = [ ./server.nix ];
+
   options.household = {
     client.enable = lib.mkOption {
       type = lib.types.bool;

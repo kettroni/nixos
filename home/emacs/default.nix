@@ -58,6 +58,7 @@ in {
             arki-default-owner ${elisp-string osConfig.household.defaultOwner})
       (add-to-list 'load-path (expand-file-name "arki" user-emacs-directory))
       (require 'arki-agenda)
+      (require 'arki-remote)
     '';
   };
 }

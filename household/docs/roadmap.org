@@ -9,8 +9,9 @@ shortcut one directory up points to the private profile. It is not a backup or
 executable config. On a new machine restore that separately over a trusted
 channel. Do not copy it into fixtures, build inputs, logs or issue descriptions.
 
-Initial next action: A15 laptop activation and graphical trial. No live use or
-deployment is claimed. Use fictional data through the recovery drill.
+Initial next action: A22 test LAN access and privacy boundaries.
+No permanent deployment, live task tree or automatic agenda wiring is claimed.
+Use fictional data through the recovery drill.
 At each handoff:
 1. Check Git status and existing changes. Resume IN-PROGRESS first; otherwise
    take the earliest TODO with all dependencies DONE. Dependencies are manual.
@@ -87,34 +88,39 @@ Target: =household/lisp/arki-agenda.el=
 - [X] Verify: Moving a 30-minute block moves three relative steps, counts 30 minutes once and preserves completed steps. Recurrence creates one successor.
 Evidence: =emacs -Q --batch -L household/lisp -l household/tests/arki-tests.el -f ert-run-tests-batch-and-exit= — 13/13 passed.
 
-** IN-PROGRESS A15 Teach the first desktop workflow
+** DONE A15 Teach the first desktop workflow
 :PROPERTIES:
 :CUSTOM_ID: A15
 :DEPENDS_ON: A14
 :END:
 Target: =household/docs/getting-started.org=
 - [X] Document named commands, review, recovery from mistakes and optional bindings after trying both computers.
-- [ ] Verify: On both clients with isolated fixtures complete capture through weekly review without the phone or daemon.
-Evidence: Installed desktop graphical automated capture, assign, schedule and complete worked; weekly trial showed three timed children. Desktop installed tests: 13/13. Laptop build and packaged ERT: 13/13 on desktop. No laptop access; laptop activation and verification remain.
+- [X] Verify: On both clients with isolated fixtures complete capture through weekly review without the phone or daemon.
+Evidence: Laptop installed ERT: 13/13 passed. Graphical automated capture,
+assign, schedule and complete via =d= worked. Read-only weekly review via =w=
+displayed the completed item and all three timed children.
 
 * Phase 2 — Server and Android prototypes (A, D, I)
-** TODO A20 Run isolated headless Emacs
+** DONE A20 Run isolated headless Emacs
 :PROPERTIES:
 :CUSTOM_ID: A20
 :DEPENDS_ON: A15
 :END:
 Target: =modules/household/server.nix=
-- [ ] Pin compatible Emacs/API sources; share minimal Lisp, configure service identity, restart and restricted state access.
-- [ ] Verify: Start without login; restart interactive Emacs and service separately. Confirm persistent fixture and no secrets in logs.
+- [X] Pin compatible Emacs/API sources; share minimal Lisp, configure service identity, restart and restricted state access.
+- [X] Verify: Start without login; restart interactive Emacs and service separately. Confirm persistent fixture and no secrets in logs.
+Evidence: Emacs nox 30.2 and =org-agenda-api= =53bffd293c471ebe386424ae8a345b11df09306e= pinned. Both host builds passed; service laptop only. =nix build --no-link path:$PWD#checks.x86_64-linux.arki-server= VM passed login-independent startup, socket and state isolation, independent terminal editor restart, service SIGKILL recovery, persisted fixture and no canary in journal. No laptop activation, live data or HTTP.
 
-** TODO A21 Protect one writable tree
+** DONE A21 Protect one writable tree
 :PROPERTIES:
 :CUSTOM_ID: A21
 :DEPENDS_ON: A20
 :END:
 Target: =household/lisp/arki-store.el=
-- [ ] Prototype desktop remote files plus server writes. Compare revisions, serialize changes, persist request IDs and surface conflicts.
-- [ ] Verify: Concurrent saves preserve both edits or require resolution; timeout and retry insert once. Offline host never appears as empty data.
+- [X] Prototype desktop remote files plus server writes. Compare revisions, serialize changes, persist request IDs and surface conflicts.
+- [X] Verify: Concurrent saves preserve both edits or require resolution; timeout and retry insert once. Offline host never appears as empty data.
+Evidence: 20/20 ERT tests passed on desktop and pinned Emacs 30.2; both host builds and the NixOS VM passed. On the actual laptop, the same daemon code ran in an isolated temporary user service over SSH with a protected real Org copy: competing saves produced one commit and one conflict; lost reply plus restart retried the exact request once; differing request-ID reuse was rejected; manual Emacs merge/reopen succeeded; offline access raised user-error rather than appearing empty; original byte equality and temporary cleanup were verified. Production privilege boundary tested in VM. No permanent deployment, live task tree or automatic agenda wiring.
+Batch suites command: =emacs -Q --batch -L household/lisp -l household/tests/arki-tests.el -l household/tests/store-tests.el -f ert-run-tests-batch-and-exit=
 
 ** TODO A22 Test LAN access and privacy boundaries
 :PROPERTIES:

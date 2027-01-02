@@ -107,6 +107,7 @@
         meta.description = nixosConfigMcp.meta.description;
       };
       checks.${system} = {
+        arki-server = pkgs.testers.runNixOSTest (import ./household/tests/server.nix);
         nixos-config-mcp = nixosConfigMcp;
         host-installer = hostInstaller;
         minimal-iso-settings = assert lib.all (entry: entry.assertion) minimalIso.config.assertions;

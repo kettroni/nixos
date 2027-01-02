@@ -9,6 +9,7 @@
   household = {
     client.enable = true;
     server.enable = true;
+    server.clientUsers = [ "kettroni" ];
   };
 
   # SSH authorized key sourced from personal-desktop.

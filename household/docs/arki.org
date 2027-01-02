@@ -336,6 +336,32 @@ commands: capture, open today, reschedule, complete, review week. Choose
 keybindings after trying them. Test
 both clients, plain Org fallback, stable links after rename and timed child rows.
 *** 2 — Prove mobile feasibility early
+A20: Run =arki.service= as a multi-user boot service, independent of login, under
+a dedicated system user =arki= with no login. Keep the privileged editor-control
+socket private at =/run/arki/server= and never share it. Reserve a dedicated,
+empty state path at =/var/lib/household= (or a =-suffix= variant); tmpfiles
+manages owner-only =0700= permissions. Pin Emacs nox through the lock; load API
+source via =server.nix= without HTTP. Rollback by disabling the server role
+while preserving state.
+
+A21: Never give clients direct access to the state path or privileged
+editor-control socket. A trusted local clientUsers group accesses the daemon only
+through the Unix socket at =/run/arki-client/rpc=, using the =arki-rpc= wrapper;
+there is no HTTP interface. Locally, set =arki-endpoint= to nil. Remotely, set it
+to a verified SSH alias configured privately; never publish host addresses or
+identifiers. =arki-remote-open= (=C-x C-s=) retries a retained pending request
+with an identical payload. On conflict, compare revisions/content, manually
+merge with =arki-remote-reconcile=, then save. Do not automatically integrate
+shared agendas.
+
+The shared-file allowlist is exactly the five kinds: agenda, shopping, training,
+recipes and household. Exclude profile and preferences; put no private content
+in shared files. One daemon serializes read, put and append operations. Use
+UTF-8 newline-delimited JSON, with a 4 MiB request limit. Revisions are SHA256
+of content, or =missing=. Bind each request ID to its payload fingerprint. Use
+snapshot and pending-rename recovery in =.arki-ledger=. No raw concurrent writers;
+there is no ledger garbage collection or independent backup yet.
+
 Start isolated service, test LAN then private remote access. Edit the same task
 from desktop and phone; expect conflict handling. Add and check shopping items.
 Log alternating sets, undo a wrong participant and retry a dropped response.
